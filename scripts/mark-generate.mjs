@@ -23,6 +23,7 @@
 // To change the wordmark you need the font and `scripts/wordmark-outline.py`; the path below
 // is its committed output. To change the mark, change the numbers here.
 
+import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -164,6 +165,47 @@ assets['rigpai/assets/favicon.svg'] = { kind: 'mark',
     `    @media (prefers-color-scheme: dark) { svg { color: ${RIGPAI.dark.mark}; } }\n` +
     `  </style>\n` + pair('currentColor'), ` color="${RIGPAI.light.mark}"${label}`) };
 
+// ── For a home screen, and for a link shared on another site ───────────────
+// Each carries its own ground, because nothing behind it is ours. A home screen and a link preview have no dark
+// mode to follow, so both use the light colours, on the light page's ground.
+const PAGE = '#f2f6f4'; // --neutral-50
+const plate = (w, h) => `  <rect width="${w}" height="${h}" fill="${PAGE}"/>`;
+
+// A phone may crop an icon to a circle four fifths as wide. At six tenths of the width, the mark stays inside it.
+const ICON = 40;
+const INSET = (ICON - BOX) / 2;
+if (Math.hypot(22.5 + INSET - ICON / 2, 22.5 + INSET - ICON / 2) > 0.4 * ICON) throw new Error('a circular crop would cut the corner of the square');
+assets['rigpai/assets/app-icon.svg'] = { kind: 'icon',
+  svg: svg(ICON, ICON, [plate(ICON, ICON),
+    `  <path transform="translate(${INSET} ${INSET})" fill-rule="evenodd" d="${PAIR}" fill="${RIGPAI.light.mark}"/>`].join('\n'), label) };
+
+// The size most sites ask for. Some crop it to a square around the centre, which still leaves the logo more than
+// the space the guidelines ask for.
+const CARD = { w: 1200, h: 630, scale: 5 };
+const LOCKUP_RIGPAI_W = r2(RIGPAI_X + RIGPAI_W + 1.5);
+assets['rigpai/assets/social.svg'] = { kind: 'card',
+  svg: svg(CARD.w, CARD.h, [plate(CARD.w, CARD.h),
+    `  <g transform="translate(${r2((CARD.w - LOCKUP_RIGPAI_W * CARD.scale) / 2)} ${r2((CARD.h - BOX * CARD.scale) / 2)}) scale(${CARD.scale})">`,
+    pair(RIGPAI.light.mark, '    '), `  ${rigpaiWord(RIGPAI.light.word, RIGPAI_X, RIGPAI_BASELINE)}`,
+    '  </g>'].join('\n'), label) };
+
+// A home screen and most sites take PNG only. rsvg-convert draws each of these from the file beside it.
+const rasters = [
+  ...[180, 192, 512].map((size) => ({ path: `rigpai/assets/app-icon-${size}.png`, from: 'rigpai/assets/app-icon.svg', width: size, height: size })),
+  { path: 'rigpai/assets/social.png', from: 'rigpai/assets/social.svg', width: CARD.w, height: CARD.h },
+];
+if (process.argv.includes('--rasters')) {
+  console.log(JSON.stringify(rasters, null, 2));
+  process.exit(0);
+}
+if (process.argv.includes('--draw')) {
+  for (const r of rasters) {
+    execFileSync('rsvg-convert', ['-w', String(r.width), '-h', String(r.height), r.from, '-o', r.path]);
+    console.log(`  ${r.path}  (from ${r.from})`);
+  }
+  process.exit(0);
+}
+
 // The guard asks for the list rather than keeping its own copy of it, so a file added here
 // is covered the moment it is added.
 if (process.argv.includes('--manifest')) {
@@ -182,4 +224,4 @@ for (const [rel, asset] of Object.entries(assets)) {
   writeFileSync(path, asset.svg);
   console.log(`  ${rel}  (${asset.kind})`);
 }
-console.log(`\n${Object.keys(assets).length} files. icon.png is rendered from icon.svg by the mise task.`);
+console.log(`\n${Object.keys(assets).length} files. The mise task draws icon.png from icon.svg, and the files that --rasters lists.`);

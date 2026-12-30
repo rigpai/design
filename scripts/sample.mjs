@@ -25,7 +25,7 @@ export const Page = () => (
       <p style={{ fontFamily: 'var(--font-serif)', fontSize: 'var(--text-lg)', lineHeight: 'var(--leading-relaxed)', color: 'var(--text-secondary)', margin: 0, maxWidth: '38em' }}>Two people and an agent changed this page today. Read <a href="#" style={{ color: 'var(--text-link)' }}>what they changed</a>, then approve it or send it back.</p>
     </header>
     <Tabs tabs={[{ id: 'a', label: 'Changes', count: 12 }, { id: 'b', label: 'Checks', count: 3 }, { id: 'c', label: 'History' }]} activeTab="a" onChange={noop} />
-    <Row><Button>Approve</Button><Button variant="ghost">Send back</Button><Button variant="subtle">Details</Button><Button variant="danger">Delete notes</Button><Button disabled>Merge</Button></Row>
+    <Row><Button>Approve</Button><Button variant="ghost">Send back</Button><Button variant="subtle">Details</Button><Button variant="danger">Delete notes</Button><Button disabled>Merge</Button><Button variant="ghost" href="#">Read the notes</Button></Row>
     <Row><Avatar name="alice chen" /><Avatar name="agent-01" variant="agent" /><Badge>draft</Badge><Badge variant="inverse" dot>live</Badge><Tag onRemove={noop}>field work</Tag><Tag>read-only</Tag></Row>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-6)' }}>
       <Card><Col><Input label="Title" placeholder="e.g. river survey" helper="Shown in the list" /><Input label="Reference" value="a3f2" onChange={noop} error="Use seven characters" /><Select label="Role" value="Editor" onChange={noop} options={['Owner', 'Editor', 'Viewer']} /><Textarea label="Summary" rows={3} placeholder="What changed, and why?" /></Col></Card>
@@ -35,9 +35,9 @@ export const Page = () => (
   </main>
 );`;
 
-/** The page as HTML, using the components of the bundle in `dir`. */
-export function render(dir) {
-	const code = execFileSync(join(ROOT, 'node_modules/.bin/esbuild'), ['--bundle', '--format=cjs', '--loader=jsx', '--external:react', `--sourcefile=sample.jsx`], { input: PAGE, cwd: dir, encoding: 'utf8' });
+/** A page as HTML, using the components of the bundle in `dir`. `page` is a module that exports `Page`. */
+export function render(dir, page = PAGE) {
+	const code = execFileSync(join(ROOT, 'node_modules/.bin/esbuild'), ['--bundle', '--format=cjs', '--loader=jsx', '--external:react', `--sourcefile=sample.jsx`], { input: page, cwd: dir, encoding: 'utf8' });
 	const module = { exports: {} };
 	new Function('require', 'module', 'exports', code)(require, module, module.exports);
 	return require('react-dom/server').renderToStaticMarkup(require('react').createElement(module.exports.Page));
