@@ -1,130 +1,15 @@
-// Generate every logo file, RigpAI's and yidam's, from one definition each.
-//
-// The state this ends: the mark existed in three copies that had already drifted, two of the
-// three shipped assets had no consumer at all, and the editor shipped a second, unrelated
-// mark. Nothing decided which was canonical, because nothing could — they were all hand-kept
-// files of equal standing. So the geometry lives here, once, and every file in the tree is
-// output. `git status` after a run is the whole guarantee.
-//
-// Confluence draws two paths meeting in a lowercase y. The three terminals
-// are commits. Keep the center open so the fork survives at favicon size.
-//
-// It is monochrome, which is a change. yidam's readme had gold as "the mark in the logo",
-// but gold-500 on ink-0 measures 2.97:1, and a mark that thin at 16px cannot spend contrast
-// it does not have. Gold remains the UI accent everywhere else.
-//
-// The wordmark is Spectral 400, outlined. Outlined because an SVG inside an <img> is an
-// isolated document that cannot reach the page's webfonts — the old wordmark was live <text>
-// and rendered in whatever serif the reader happened to have. Spectral rather than the
-// system's Cormorant Garamond because at 22px tall Cormorant holds 37.5% of its ink above
-// half opacity and Spectral holds 47.0%; Cormorant's hairlines are a display-size face doing
-// a UI-size job. Both are already loaded by `tokens/fonts.css`, so this costs no new request.
-//
-// To change the wordmark you need the font and `scripts/wordmark-outline.py`; the path below
-// is its committed output. To change the mark, change the numbers here.
-
+// Official marks and wordmarks live here. --studies writes only the design explorations.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-// ── geometry ───────────────────────────────────────────────────────────────
 const BOX = 24;
-const NODE_R = 3;
-const STROKE = 3.2;
-const LEFT = [4, 4];
-const RIGHT = [20, 4];
-const STEM = [12, 20];
-const JOIN = [12, 12];
-
-// Wordmark outline: baseline at y=0, em = 100 units, tracking 0.04em already applied.
-const WORDMARK_PATH = 'M-2.3 -45H21.6V-43.4L13.4 -40.3V-39.8L26.7 -10.8H27L38.2 -39.2V-39.8L30.7 -43.4V-45H50.3V-43.4L42.8 -40L20.6 13.9Q18.4 19.2 15.7 21.6Q13 24 8.7 24Q6.2 24 5.45 23.3Q4.7 22.6 4.7 19.7V15.8H14.4Q15.7 14 16.85 11.95Q18 9.9 19.35 6.9Q20.7 3.9 22.8 -0.7L4.4 -40.3L-2.3 -43.4Z M67.4 -58.1Q64.8 -58.1 63.1 -59.85Q61.4 -61.6 61.4 -64.1Q61.4 -66.7 63.1 -68.4Q64.8 -70.1 67.4 -70.1Q70 -70.1 71.7 -68.4Q73.4 -66.7 73.4 -64.1Q73.4 -61.6 71.7 -59.85Q70 -58.1 67.4 -58.1ZM57.4 0V-1.6L63.7 -4.8V-34.6L57.7 -39.8V-40.5L71.1 -46H71.7V-4.8L78 -1.6V0Z M109.1 1Q104.1 1 100.15 -1.5Q96.2 -4 93.95 -8.55Q91.7 -13.1 91.7 -19.4Q91.7 -27.9 95 -33.85Q98.3 -39.8 103.8 -42.9Q109.3 -46 115.8 -46Q118.6 -46 120.7 -45.75Q122.8 -45.5 124.5 -45.1V-63.6L118 -68.8V-69.5L131.9 -75H132.5V-4.5L139.6 -1.6V0H125.5L124.7 -5.1H124Q120.2 -1.9 116.7 -0.45Q113.2 1 109.1 1ZM99.7 -21.7Q99.7 -13.5 104.1 -9.7Q108.5 -5.9 114.6 -5.9Q117 -5.9 119.55 -6.65Q122.1 -7.4 124.5 -8.9V-36.9Q122.1 -39 119.75 -40.05Q117.4 -41.1 114.5 -41.1Q110.5 -41.1 107.15 -39.15Q103.8 -37.2 101.75 -32.95Q99.7 -28.7 99.7 -21.7Z M162.8 1Q158.1 1 155 -1.75Q151.9 -4.5 151.9 -9.4Q151.9 -14.3 155.55 -17.9Q159.2 -21.5 167.8 -23.5L177.3 -25.7V-33Q177.3 -36.5 174.75 -38.95Q172.2 -41.4 168.7 -41.4Q167.3 -41.4 165.9 -41.1Q164.5 -40.8 162.2 -39.7V-30.5H155.8Q154.2 -30.5 153.55 -31.25Q152.9 -32 152.9 -33.9Q152.9 -36.7 155.3 -39.5Q157.7 -42.3 161.85 -44.15Q166 -46 171.2 -46Q178.4 -46 181.85 -43.05Q185.3 -40.1 185.3 -35.1V-6.7Q186 -6 187.35 -5.5Q188.7 -5 190.9 -5H194.7L195 -4.8V-4.5Q193.8 -2.3 191.45 -0.65Q189.1 1 185.7 1Q182.6 1 180.65 -0.65Q178.7 -2.3 177.9 -5H177.3Q174.7 -2.5 170.85 -0.75Q167 1 162.8 1ZM159.7 -11.4Q159.7 -5.2 167.2 -5.2Q169.6 -5.2 171.95 -5.7Q174.3 -6.2 177.3 -7.5V-22.3Q169.3 -20.8 165.6 -19.15Q161.9 -17.5 160.8 -15.6Q159.7 -13.7 159.7 -11.4Z M204.9 0V-1.6L211.2 -4.8V-34.6L205.2 -39.8V-40.5L217.6 -46H218.2L219.1 -38.6H219.6Q223.4 -42.4 226.8 -44.2Q230.2 -46 234.3 -46Q239.1 -46 242.5 -43.85Q245.9 -41.7 246.9 -37.4H247.2Q251.4 -41.8 255.05 -43.9Q258.7 -46 263.1 -46Q268.7 -46 272.35 -43.05Q276 -40.1 276 -34.3V-4.8L282.3 -1.6V0H260.9V-1.6L268 -4.8V-29.6Q268 -34 265.35 -36.3Q262.7 -38.6 258.6 -38.6Q255.2 -38.6 252.2 -37.5Q249.2 -36.4 247.2 -34.2V-4.8L254.1 -1.6V0H232.5V-1.6L239.2 -4.8V-29.6Q239.2 -34 236.55 -36.3Q233.9 -38.6 229.8 -38.6Q227.3 -38.6 224.2 -37.7Q221.1 -36.8 219.2 -35.1V-4.8L225.7 -1.6V0Z';
-const WORDMARK_INK = { x0: -2.3, x1: 282.3, top: -75.0, bottom: 24.0 };
-
-// ── colours ────────────────────────────────────────────────────────────────
-const INK = '#181614';    // --ink-900, for a light ground
-const PAPER = '#f5f2eb';  // --ink-50,  for a dark ground
-const GROUND = '#181614'; // the plate the Marketplace tile carries
-
-// ── builders ───────────────────────────────────────────────────────────────
-function markBody(paint, indent = '  ') {
-  const [x, y] = JOIN;
-  const edges = `M${LEFT} Q${LEFT[0]} ${y} ${JOIN} Q${RIGHT[0]} ${y} ${RIGHT} M${x} ${y} V${STEM[1]}`;
-  const disc = ([cx, cy]) => `${indent}<circle cx="${cx}" cy="${cy}" r="${NODE_R}" fill="${paint}"/>`;
-  return [
-    `${indent}<path d="${edges}" fill="none" stroke="${paint}" stroke-width="${STROKE}" stroke-linecap="round"/>`,
-    disc(LEFT), disc(RIGHT), disc(STEM),
-  ].join('\n');
-}
-
-// Scale the em so the wordmark's x-height band sits on the mark's optical centre.
-const EM = 20;
-const BASELINE = 17.0;
-const GAP = 6.3;
-const s = EM / 100;
-const wmX = RIGHT[0] + NODE_R + GAP - WORDMARK_INK.x0 * s;
-const LOCKUP_W = Math.round((wmX + WORDMARK_INK.x1 * s + (LEFT[0] - NODE_R)) * 100) / 100;
-
-function wordmarkBody(colour, tx, ty, indent = '  ') {
-  return `${indent}<path transform="translate(${tx} ${ty}) scale(${s})" d="${WORDMARK_PATH}" fill="${colour}"/>`;
-}
+const INK = '#181614';
+const assets = {};
 
 const svg = (w, h, body, extra = '', height = h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${height === h ? w : w * height / h}" height="${height}" viewBox="0 0 ${w} ${h}"` +
   `${extra}>\n${body}\n</svg>\n`;
-
-// ── assets ─────────────────────────────────────────────────────────────────
-const wmW = Math.round((WORDMARK_INK.x1 - WORDMARK_INK.x0) * s * 100) / 100;
-const wmH = Math.round((WORDMARK_INK.bottom - WORDMARK_INK.top) * s * 100) / 100;
-
-// Each asset declares what it is, because the gate that applies to a 16px favicon is not the
-// gate that applies to an 88x24 lockup. A mark is square and must survive a browser tab; a
-// lockup is sized by its height in a header and carries type, whose counters legitimately
-// fill in below its minimum size. Judging them alike either passes a bad favicon or fails a
-// good lockup.
-const assets = {
-  // canonical, in yidam's design layer
-  'yidam/assets/logo-mark.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, markBody(INK), ' aria-label="yidam mark"') },
-  'yidam/assets/logo-mark-dark.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, markBody(PAPER), ' aria-label="yidam mark"') },
-  'yidam/assets/wordmark.svg': { kind: 'wordmark',
-    svg: svg(wmW, wmH, wordmarkBody(INK, -WORDMARK_INK.x0 * s, -WORDMARK_INK.top * s), ' aria-label="yidam"') },
-  'yidam/assets/wordmark-dark.svg': { kind: 'wordmark',
-    svg: svg(wmW, wmH, wordmarkBody(PAPER, -WORDMARK_INK.x0 * s, -WORDMARK_INK.top * s), ' aria-label="yidam"') },
-  'yidam/assets/logo.svg': { kind: 'lockup',
-    svg: svg(LOCKUP_W, BOX, [markBody(INK), wordmarkBody(INK, wmX, BASELINE)].join('\n'), ' aria-label="yidam"') },
-  'yidam/assets/logo-dark.svg': { kind: 'lockup',
-    svg: svg(LOCKUP_W, BOX, [markBody(PAPER), wordmarkBody(PAPER, wmX, BASELINE)].join('\n'), ' aria-label="yidam"') },
-
-  // The rest leave this repository in the bundle's icons/ folder, for yidam to copy into place.
-  // docs site: Starlight takes a light and a dark source and picks by theme
-  'yidam/icons/docs/logo-mark.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, markBody(INK), ' aria-label="yidam mark"') },
-  'yidam/icons/docs/logo-mark-dark.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, markBody(PAPER), ' aria-label="yidam mark"') },
-
-  // A tab has no theme to inherit, so the favicon carries its own query. It switches `color`
-  // and paints with `currentColor` rather than setting `fill` in the rule: a CSS `fill`
-  // outranks the `fill="none"` presentation attribute on the edge path, which would fill the
-  // mark the day those three open segments became one closed outline. The `color` attribute
-  // on the root is the fallback for anything that does not run the media query.
-  'yidam/icons/docs/favicon.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, `  <style>\n` +
-      `    @media (prefers-color-scheme: dark) { svg { color: ${PAPER}; } }\n` +
-      `  </style>\n` +
-      markBody('currentColor'),
-      ` color="${INK}" aria-label="yidam mark"`) },
-
-  // VS Code recolours activity-bar icons to the theme foreground, so this one must be
-  // monochrome and must not carry a colour of its own.
-  'yidam/icons/vscode/yidam.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, markBody('currentColor'), '') },
-
-  // The Marketplace card renders the icon as-is against a card that is light for some
-  // readers and dark for others, so this one brings its own ground.
-  'yidam/icons/vscode/icon.svg': { kind: 'mark',
-    svg: svg(BOX, BOX, `  <rect width="${BOX}" height="${BOX}" rx="5" fill="${GROUND}"/>\n` + markBody(PAPER), '') },
-};
 
 // ── RigpAI ─────────────────────────────────────────────────────────────────
 // Current. The space between the two curves must stay open at 16px.
@@ -166,11 +51,343 @@ for (const [mode, paint] of Object.entries(RIGPAI)) {
   assets[`rigpai/assets/logo-stacked${end}`] = { kind: 'stacked',
     svg: svg(324, 247, [current(paint.mark, 162, 64, 116), draw(SIGNATURE, paint.mark, 4, 218)].join('\n'), label) };
 }
-// It carries its own query for the same reason as yidam's.
+// Browser tabs follow the system colour scheme.
 assets['rigpai/assets/favicon.svg'] = { kind: 'mark',
   svg: svg(BOX, BOX, `  <style>\n` +
     `    @media (prefers-color-scheme: dark) { svg { color: ${RIGPAI.dark.mark}; } }\n` +
     `  </style>\n` + current('currentColor'), ` color="${RIGPAI.light.mark}"${label}`) };
+
+// Early studies. Only --studies emits these marks.
+// Three pieces of a disc leave a y between them. The same curved cut
+// turns out through the right edge of tonpa's square to finish the t.
+const pairedMarks = {
+  yidam: [
+    'M9 1.42A11 11 0 0 1 15 1.42V7C15 11 9 11 9 7Z',
+    'M5.5 3.13V7C5.5 11.6 9.4 14.7 14.4 12.9C13.6 16.6 10.7 19 5.5 20.87A11 11 0 0 1 5.5 3.13Z',
+    'M18.5 3.13A11 11 0 0 1 9.9 22.8C15.7 20.3 18.5 16 18.5 9Z',
+  ].join(''),
+  tonpa: [
+    'M2 8V7Q2 2 7 2H8V8ZM11.5 2H22V8H11.5Z',
+    'M2 11.5H8V14C8 19 11 21 14 22H2Z',
+    'M11.5 11.5H22V14Q22 18.5 17 18.5C13.5 18.5 11.5 17 11.5 14Z',
+  ].join(''),
+};
+
+// Hand-drawn lowercase serif, 50-unit x-height. Each glyph starts at
+// its left ink edge. The offsets below include optical spacing.
+const letters = {
+  y: 'M0 0H26V4L20 5L32 35L43 5L36 4V0H55V4L49 5L29 55Q21 76 10 76Q4 76 4 70A6 6 0 0 1 16 70Q21 66 26 51L6 5L0 4Z',
+  i: 'M0 50V46L7 45V8L0 7V4L19 -1V45L26 46V50ZM6 -16A7 7 0 1 0 20 -16A7 7 0 1 0 6 -16Z',
+  d: 'M35 4V-16L27 -17V-20L47 -25V44L54 45V49L36 51L35 45Q29 51 21 51C8 51 0 41 0 26C0 9 11 -1 24 -1Q31 -1 35 4ZM35 10Q31 6 26 6C17 6 13 13 13 25C13 38 18 44 26 44Q31 44 35 40Z',
+  a: 'M29 44Q23 51 14 51Q0 51 0 38Q0 24 29 20V14Q29 4 20 4Q16 4 14 6Q16 16 8 16Q2 16 2 11C2 4 13 -1 23 -1Q41 -1 41 15V40Q41 47 48 43L49 46Q45 51 39 51Q31 51 29 44ZM29 25Q12 28 12 36Q12 44 19 44Q24 44 29 39Z',
+  t: 'M0 6V2Q10 0 15 -14H19V0H33V6H19V36Q19 49 33 41L35 45Q29 51 20 51Q7 51 7 37V6Z',
+  o: 'M0 25C0 -10 51 -10 51 25C51 60 0 60 0 25ZM13 24C13 53 38 54 38 26C38 -3 13 -4 13 24Z',
+  m: 'M0 50V46L7 45V8L0 7V4L18 -1L19 7Q27 -1 37 -1Q48 -1 51 8Q60 -1 70 -1Q85 -1 85 17V45L92 46V50H67V46L73 45V19Q73 0 52 12V45L59 46V50H34V46L40 45V19Q40 0 19 12V45L25 46V50Z',
+  n: 'M0 50V46L7 45V8L0 7V4L18 -1L19 7Q27 -1 37 -1Q52 -1 52 17V45L59 46V50H34V46L40 45V19Q40 0 19 12V45L25 46V50Z',
+  p: 'M0 75V71L7 70V8L0 7V4L18 -1L19 6Q26 -1 35 -1C47 -1 54 9 54 24C54 41 44 51 30 51Q24 51 19 47V70L28 71V75ZM19 41Q23 46 28 46C37 46 41 38 41 26C41 13 37 6 29 6Q24 6 19 11Z',
+};
+const setting = {
+  yidam: { offsets: [0, 59, 91, 152, 206], width: 298, top: -25, bottom: 76 },
+  tonpa: { offsets: [0, 39, 96, 161, 221], width: 270, top: -14, bottom: 75 },
+};
+
+// Optional sketches, separate from the release assets. The two columns
+// always use the same lettering, to compare the symbols in isolation.
+const studies = [
+  {
+    name: 'Folio',
+    idea: 'An open book and tabbed cards.',
+    yidam: [
+      'M11 21C8 18 5 17 1 17V6C5 6 9 8 11 11Z',
+      'M13 21V9C15 5 19 3 23 3V15C19 15 15 17 13 21Z',
+      'M5 4V1C8 1 11 3 12.7 5.5L11 8C9.6 6.2 7.4 4.8 5 4Z',
+    ],
+    tonpa: [
+      'M2 7V4Q2 2 4 2H10L13 4H20Q22 4 22 6V9L19 7H11L8 5H4Q2 5 2 7Z',
+      'M2 13V9Q2 7 4 7H7L10 9H18L22 11.5V15L17.5 13H9L6 11H4Q2 11 2 13Z',
+      'M2 15Q2 13 4 13H5L8 15H17L22 17.5V20Q22 22 20 22H4Q2 22 2 20Z',
+    ],
+  },
+  {
+    name: 'Bearings',
+    idea: 'An orbit and a fixed address.',
+    yidam: [
+      'M22.95 11C23.5 17.5 18.6 23 12 23A11 11 0 0 1 12 1V5.5A6.5 6.5 0 1 0 18.4 11Z',
+      'M14.5 5A3.75 3.75 0 1 0 22 5A3.75 3.75 0 1 0 14.5 5Z',
+    ],
+    tonpa: [
+      'M2 2H12V6.5H6.5V17.5H17.5V12H22V22H2Z',
+      'M14.5 2H22V9.5H14.5Z',
+    ],
+  },
+  {
+    name: 'Cuttings',
+    idea: 'A branching shoot and a trail sign.',
+    yidam: [
+      'M10 13C4 13 1 9 1 3C7 3 10 6 10 13Z',
+      'M3 23C11 18 12 14 12 10C12 4 16 1 23 1C23 8 19 12 15 13C14 19 10 23 3 23Z',
+    ],
+    tonpa: [
+      'M1 2H11V9H9Q2 9 1 2Z',
+      'M13 2H23Q22 9 15 9H13Z',
+      'M9 11H15V15Q15 19 22 17C20 21 17 23 14 23Q9 23 9 17Z',
+    ],
+  },
+  {
+    name: 'Bindery',
+    idea: 'A link and a pair of bookends.',
+    yidam: [
+      'M5 15A7.4 7.4 0 1 1 15 5L11.2 6.75A3.25 3.25 0 1 0 6.75 11.2Z',
+      'M19 9A7.4 7.4 0 1 1 9 19L12.8 17.25A3.25 3.25 0 1 0 17.25 12.8Z',
+      'M7.9 11.1A2.26 2.26 0 0 1 11.1 7.9L16.1 12.9A2.26 2.26 0 0 1 12.9 16.1Z',
+    ],
+    tonpa: [
+      'M2 2H14V6H6V14H2ZM22 22H10V18H18V10H22Z',
+      'M7.5 13.5L13.5 7.5L16.5 10.5L10.5 16.5Z',
+    ],
+  },
+  {
+    name: 'Printer’s initials',
+    idea: 'Two letters from one broad nib.',
+    yidam: [
+      'M1 6Q3 1 7 1Q11 1 11.6 6L12.7 13Q17 8 17 6Q14 1 19 1C26 1 18 11 12 18Q7 23 4 23Q1 23 1 20A2.6 2.6 0 0 1 6.2 20Q8 19 9 17L6 6Q5.4 3.5 1 6Z',
+    ],
+    tonpa: [
+      'M2 9L3 6C8 6 12 4 15 1H18L16 6H23L22 9H15L12 17C11 20 14 20 20 15C18 20 14 23 10 23C6 23 4 21 6 16L8.5 9Z',
+    ],
+  },
+  {
+    name: 'Strata',
+    idea: 'A history and an ordered index.',
+    yidam: [
+      'M1.2 10A11 11 0 0 1 20.8 5.4C14 4.5 10 12 1.2 10Z',
+      'M1 12.5C11 14.6 15 6.5 22 8A11 11 0 0 1 23 12C15 10 10 19 2.3 17.2A11 11 0 0 1 1 12.5Z',
+      'M4.5 20C12 20 16 13 22.7 14.7A11 11 0 0 1 4.5 20Z',
+    ],
+    tonpa: [
+      'M2 5H7V1.5H22V6H9.5V9.5H2Z',
+      'M2 11.5H11.5V8H22V12.5H14V16H2Z',
+      'M2 18H16V14.5H22V19H18.5V22.5H2Z',
+    ],
+  },
+];
+
+// The originals stay on each sheet as a reference for the three new cuts.
+function original(name, id) {
+  return { ...studies.find((study) => study.name === name), id, name: 'Original' };
+}
+
+const variations = {
+  Cuttings: [
+    original('Cuttings', 'C0'),
+    {
+      id: 'C1', name: 'Graft', idea: 'Each initial grows from one stem.',
+      yidam: [
+        'M1 4C6 3 10 5 12 10C12 4 16 1 23 1C23 8 20 12 15 13C14 20 9 23 1 23C6 21 9 17 9 14C4 14 1 10 1 4Z',
+      ],
+      tonpa: [
+        'M1 6H9C10 3 12 1 16 1V6H23C23 10 20 12 16 12H15V15C15 19 18 19 22 16C21 21 18 23 14 23C10 23 9 20 9 16V12C4 12 1 10 1 6Z',
+      ],
+    },
+    {
+      id: 'C2', name: 'Seed leaves', idea: 'Three leaves turn to form each initial.',
+      yidam: [
+        'M1 2H3C8 2 11 5 11 10V12H9C4 12 1 9 1 4Z',
+        'M13 12V9C13 4 17 1 21 1H23V4C23 9 19 12 15 12Z',
+        'M4 23V21C4 17 7 14 12 14H15V16C15 20 12 23 7 23Z',
+      ],
+      tonpa: [
+        'M1 6H8Q9 1 14 1V13H8C3 13 1 11 1 6Z',
+        'M16 13V11C16 7 19 5 23 5V7C23 11 21 13 16 13Z',
+        'M8 15H12C17 15 20 18 20 23H16C11 23 8 20 8 15Z',
+      ],
+    },
+    {
+      id: 'C3', name: 'Woodcut', idea: 'Shoots cut into a circle and a square.',
+      yidam: [
+        'M7.5 22.04A11 11 0 1 1 12 23Q14 20 14 14C18 13 19 9 18.5 6C15 6 12 8 12 13C11 9 8 8 4.5 8C4.5 12 6 15 10.5 15Q10.5 19 7.5 22.04Z',
+      ],
+      tonpa: [
+        'M2 2H22V22H16Q13.5 20 13.5 16V13Q19.5 13 19.5 7Q15 7 13.5 9V4.5L10 6.5V10Q8 8 4.5 8Q4.5 13 10 13V17Q10 20 12 22H2Z',
+      ],
+    },
+  ],
+  Bearings: [
+    original('Bearings', 'B0'),
+    {
+      id: 'B1', name: 'Tangent', idea: 'A tapered path leads to a point.',
+      yidam: [
+        'M22.9 12A11 11 0 1 1 12 1C2 4 4 17 12 17Q16.5 17 17.5 12Z',
+        'M14 5A4 4 0 1 0 22 5A4 4 0 1 0 14 5Z',
+      ],
+      tonpa: [
+        'M2 2H12L6 6V16H16L22 12V22H2Z',
+        'M14 2H22V10H14Z',
+      ],
+    },
+    {
+      id: 'B2', name: 'Inset', idea: 'The point moves inside its frame.',
+      yidam: [
+        'M10 1.18A11 11 0 0 0 10 22.82V18.2A6.5 6.5 0 0 1 10 5.8Z',
+        'M14 1.18A11 11 0 0 1 14 22.82V18.2A6.5 6.5 0 0 0 14 5.8Z',
+        'M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12Z',
+      ],
+      tonpa: [
+        'M2 2H10V6H6V18H10V22H2Z',
+        'M22 2H14V6H18V18H14V22H22Z',
+        'M8.5 8.5H15.5V15.5H8.5Z',
+      ],
+    },
+    {
+      id: 'B3', name: 'Passage', idea: 'A diagonal cut frames the point.',
+      yidam: [
+        'M1.03 15.47A11.5 11.5 0 0 1 15.47 1.03Z',
+        'M8.53 22.97L22.97 8.53A11.5 11.5 0 0 1 8.53 22.97Z',
+        'M8.5 12A3.5 3.5 0 1 0 15.5 12A3.5 3.5 0 1 0 8.5 12Z',
+      ],
+      tonpa: [
+        'M1.5 1.5H14.5L1.5 14.5Z',
+        'M22.5 22.5H9.5L22.5 9.5Z',
+        'M7.5 12L12 7.5L16.5 12L12 16.5Z',
+      ],
+    },
+  ],
+};
+
+// A slightly shorter descender, deeper joins and more open counters for
+// header sizes. The shoulder of the n repeats in the m.
+const cutLetters = {
+  y: 'M0 0H26V4L20 5L32 35L43 5L36 4V0H55V4L49.5 5L29 56C24 68 18 74 10 74C5 74 2 71 2 67C2 63 5 60 9 60C14 60 15 64 16 67C20 64 23 58 26 51L5.5 5L0 4Z',
+  i: 'M0 50V46L7 44.5V9L0 7V4L18 -1H19V44.5L26 46V50ZM6 -16A7 7 0 1 0 20 -16A7 7 0 1 0 6 -16Z',
+  d: 'M35 3V-14L27 -16V-19L46 -24H47V43L54 45V49L36 51L35 45Q29 51 20 51C8 51 0 41 0 26C0 10 10 -1 24 -1Q31 -1 35 3ZM35 9Q31 5 25 5C17 5 13 13 13 25C13 38 17 44 25 44Q30 44 35 39Z',
+  a: 'M29 44Q23 51 14 51C5 51 0 46 0 38C0 28 9 24 29 20V14Q29 4 20 4Q17 4 15 5C15 13 13 16 8 16Q2 16 2 11C2 4 13 -1 23 -1Q41 -1 41 15V39Q41 46 48 43L49 46Q45 51 39 51Q31 51 29 44ZM29 25C17 27 12 31 12 37Q12 44 19 44Q24 44 29 39Z',
+  t: 'M0 7V2Q10 -1 15 -15H19V0H34V7H19V35C19 44 24 46 33 40L35 44Q29 51 20 51Q7 51 7 37V7Z',
+  o: 'M0 25C0 9 11 -1 26 -1C41 -1 51 9 51 25C51 41 40 51 25 51C10 51 0 41 0 25ZM13 24C13 38 18 46 26 46C34 46 38 39 38 26C38 12 33 4 25 4C17 4 13 11 13 24Z',
+  n: 'M0 50V46L7 44.5V9L0 7V4L17 -1H18L19 7Q27 -1 37 -1Q52 -1 52 16V44.5L59 46V50H34V46L40 44.5V18C40 11 37 7 31 7Q25 7 19 12V44.5L25 46V50Z',
+  m: 'M0 50V46L7 44.5V9L0 7V4L17 -1H18L19 7Q27 -1 37 -1Q48 -1 51 8Q60 -1 70 -1Q85 -1 85 16V44.5L92 46V50H67V46L73 44.5V18C73 11 70 7 64 7Q58 7 52 12V44.5L59 46V50H34V46L40 44.5V18C40 11 37 7 31 7Q25 7 19 12V44.5L25 46V50Z',
+  p: 'M0 73V69L7 67.5V9L0 7V4L17 -1H18L19 6Q26 -1 35 -1C47 -1 54 9 54 24C54 41 44 51 30 51Q24 51 19 47V67.5L28 69V73ZM19 41Q23 46 28 46C37 46 41 38 41 26C41 13 37 6 29 6Q24 6 19 11Z',
+};
+
+// Cuttings, developed from C0. Keep C0 and its original type in the studies.
+// Use a separate 16-unit drawing in tabs to keep daylight between the leaves.
+const cuttings = {
+  yidam: {
+    mark: 'M10 13.5C4.2 13.5 1 9.6 1 3.5C7.1 3.5 10 6.9 10 13.5Z' +
+      'M2 23C9.5 18.8 12 14.7 12 10.5C12 4.5 16.1 1.5 23 1.5C23 8 20.4 11.7 15.7 13.5C14.1 19.7 9.3 23 2 23Z',
+    small: 'M6.25 9C2.7 9 1 6.4 1 2C4.6 2 6.25 4.5 6.25 9Z' +
+      'M1 15C6 12.5 8 10 8 7C8 3.2 10.5 1 15 1C15 5.2 13.5 8 10.8 9C9.8 13 6.4 15 1 15Z',
+    glyphs: cutLetters, offsets: [0, 60, 91, 151, 207], width: 299, top: -24, bottom: 74,
+    wordX: 113, markY: 12,
+  },
+  tonpa: {
+    mark: 'M1 2H10.9V9H9.1C4.6 9 1.9 6.6 1 2ZM13.1 2H23C22.1 6.6 19.4 9 14.9 9H13.1Z' +
+      'M8.8 11.2H14.6V15.3C14.6 18.2 17.1 18.9 21.6 17C20 20.7 17.1 22.7 13.7 22.7C10.5 22.7 8.8 20.8 8.8 17.3Z',
+    small: 'M.5 1H7V6H6Q1.5 6 .5 1ZM9 1H15.5Q14.5 6 10 6H9Z' +
+      'M6 7.5H10V10Q10 12.5 14.5 11C13 13.8 11.5 15 9 15Q6 15 6 11.5Z',
+    glyphs: cutLetters, offsets: [0, 40, 97, 162, 221], width: 270, top: -15, bottom: 73,
+    wordX: 115, markY: 11,
+  },
+};
+
+function toolWord(name, colour, x, y, type = setting[name]) {
+  const { glyphs = letters } = type;
+  return [...name].map((ch, i) =>
+    draw(glyphs[ch], colour, type.offsets[i] + x, y)).join('\n');
+}
+
+function toolLockup(name, path, paint, type = setting[name]) {
+  const { wordX = 120, markY = 7 } = type;
+  return [draw(path, paint.mark, 0, markY, 4), toolWord(name, paint.word, wordX, 30, type)].join('\n');
+}
+
+function toolLogos(target, name, path, folder, type = setting[name]) {
+  const { width, top, bottom, wordX = 120, small } = type;
+  const aria = ` aria-label="${name}"`;
+  const add = (file, kind, body) => {
+    target[`${folder}/${file}.svg`] = { kind, svg: body };
+  };
+  for (const [mode, paint] of Object.entries(RIGPAI)) {
+    const suffix = mode === 'dark' ? '-dark' : '';
+    add('logo-mark' + suffix, 'mark', svg(24, 24, draw(path, paint.mark, 0, 0), aria));
+    if (small) add('logo-mark-small' + suffix, 'mark', svg(16, 16, draw(small, paint.mark, 0, 0), aria));
+    if (type.glyphs) {
+      add('wordmark' + suffix, 'wordmark', svg(width, bottom - top, toolWord(name, paint.word, 0, -top, type), aria, 20));
+    }
+    add('logo' + suffix, 'lockup', svg(width + wordX + 5, 110, toolLockup(name, path, paint, type), aria, 24));
+  }
+  const box = small ? 16 : 24;
+  add('favicon', 'mark', svg(box, box,
+    `  <style>@media (prefers-color-scheme: dark) { svg { color: ${RIGPAI.dark.mark}; } }</style>\n` +
+    draw(small ?? path, 'currentColor', 0, 0), ` color="${RIGPAI.light.mark}"${aria}`));
+}
+
+for (const [name, type] of Object.entries(cuttings)) {
+  toolLogos(assets, name, type.mark, `${name}/assets`, type);
+}
+
+// Preserve the locations used by the yidam design updater. The activity
+// bar supplies its own colour. The Marketplace tile has its own ground.
+for (const file of ['logo-mark.svg', 'logo-mark-dark.svg', 'favicon.svg']) {
+  assets[`yidam/icons/docs/${file}`] = assets[`yidam/assets/${file}`];
+}
+assets['yidam/icons/vscode/yidam.svg'] = { kind: 'mark',
+  svg: svg(BOX, BOX, draw(cuttings.yidam.mark, 'currentColor', 0, 0)) };
+assets['yidam/icons/vscode/icon.svg'] = { kind: 'icon',
+  svg: svg(30, 30, `  <rect width="30" height="30" rx="6" fill="${INK}"/>\n` +
+    draw(cuttings.yidam.mark, RIGPAI.dark.mark, 3, 3.5)) };
+
+// An opt-in proof. The lettering in the logos is outlined. Only the
+// annotations on the sheet itself use the viewer's system fonts.
+function proof(small, rows, title) {
+  const row = small ? 104 : 148;
+  const h = 100 + row * rows.length;
+  const split = small ? 680 : 694;
+  const shapes = [
+    `<title>${title} — ${small ? 'small sizes' : 'paired logos'}</title>`,
+    `<rect width="1200" height="${h}" fill="#faf8f4"/>`,
+    `<rect x="${split}" width="${1200 - split}" height="${h}" fill="${INK}"/>`,
+  ];
+  const text = (x, y, size, value, colour = INK, font = 'Georgia, serif') =>
+    shapes.push(`<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" fill="${colour}">${value}</text>`);
+  const label = (x, y, value) => text(x, y, 15, value, x < split ? '#17594a' : '#86d3ba', 'Menlo, monospace');
+  text(40, 61, small ? 27 : 36, title);
+  if (small) {
+    for (const x of [292, 748]) {
+      label(x, 56, '16 PX');
+      label(x + 120, 56, '24 PX');
+      label(x + 264, 56, '32 PX');
+    }
+  } else {
+    label(423, 55, 'YIDAM');
+    label(566, 55, 'TONPA');
+    label(740, 55, 'WITH WORDMARKS');
+  }
+  rows.forEach((study, i) => {
+    const y = 100 + i * row;
+    const cy = y + row / 2;
+    shapes.push(`<path d="M40 ${y}H${split - 40}" stroke="#d5cfc4"/>`,
+      `<path d="M${split + 40} ${y}H1160" stroke="#413d36"/>`);
+    label(40, cy + (small ? 5 : -5), study.id ?? `0${i + 1}`);
+    text(82, cy + (small ? 7 : -4), small ? 22 : 31, study.name);
+    if (!small) text(82, cy + 26, 16, study.idea, '#5a5449', 'Arial, sans-serif');
+    ['yidam', 'tonpa'].forEach((name, j) => {
+      const d = study[name].join('');
+      if (small) {
+        for (const [x, paint] of [[292, RIGPAI.light], [748, RIGPAI.dark]]) {
+          [16, 24, 32].forEach((size, k) => {
+            const left = x + [0, 120, 264][k] + j * (size + 14);
+            shapes.push(draw(d, paint.mark, left, cy - size / 2, size / 24));
+          });
+        }
+      } else {
+        shapes.push(draw(d, RIGPAI.light.mark, 398 + j * 143, cy - 48, 4));
+        shapes.push(`<g transform="translate(${736 + j * 234} ${cy - 26.4}) scale(.48)">`,
+          toolLockup(name, d, RIGPAI.dark), '</g>');
+      }
+    });
+  });
+  return svg(1200, h, shapes.join('\n'));
+}
 
 // ── For a home screen, and for a link shared on another site ───────────────
 // Each carries its own ground, because nothing behind it is ours. A home screen and a link preview have no dark
@@ -192,11 +409,20 @@ assets['rigpai/assets/social.svg'] = { kind: 'card',
     '  <g transform="translate(600 315) scale(1.2) translate(-210 -54)">',
     aligned(RIGPAI.light), '  </g>'].join('\n'), label) };
 
-// A home screen and most sites take PNG only. rsvg-convert draws each of these from the file beside it.
-const rasters = [
-  ...[180, 192, 512].map((size) => ({ path: `rigpai/assets/app-icon-${size}.png`, from: 'rigpai/assets/app-icon.svg', width: size, height: size })),
-  { path: 'rigpai/assets/social.png', from: 'rigpai/assets/social.svg', width: CARD.w, height: CARD.h },
-];
+// tonpa's public index uses these same filenames for its touch icon and link previews.
+const tonpaLabel = ' aria-label="tonpa"';
+assets['tonpa/assets/app-icon.svg'] = { kind: 'icon',
+  svg: svg(ICON, ICON, [plate(ICON, ICON), draw(cuttings.tonpa.mark, RIGPAI.light.mark, 8, 9)].join('\n'), tonpaLabel) };
+assets['tonpa/assets/social.svg'] = { kind: 'card',
+  svg: svg(CARD.w, CARD.h, [plate(CARD.w, CARD.h),
+    '  <g transform="translate(600 315) scale(1.3) translate(-195 -55)">',
+    toolLockup('tonpa', cuttings.tonpa.mark, RIGPAI.light, cuttings.tonpa), '  </g>'].join('\n'), tonpaLabel) };
+
+const rasters = ['rigpai', 'tonpa'].flatMap((name) => [
+  ...[180, 192, 512].map((size) => ({ path: `${name}/assets/app-icon-${size}.png`, from: `${name}/assets/app-icon.svg`, width: size, height: size })),
+  { path: `${name}/assets/social.png`, from: `${name}/assets/social.svg`, width: CARD.w, height: CARD.h },
+]);
+rasters.push({ path: 'yidam/icons/vscode/icon.png', from: 'yidam/icons/vscode/icon.svg', width: 128, height: 128, rounded: true });
 if (process.argv.includes('--rasters')) {
   console.log(JSON.stringify(rasters, null, 2));
   process.exit(0);
@@ -209,22 +435,48 @@ if (process.argv.includes('--draw')) {
   process.exit(0);
 }
 
-// The guard asks for the list rather than keeping its own copy of it, so a file added here
-// is covered the moment it is added.
-if (process.argv.includes('--manifest')) {
-  console.log(JSON.stringify(
-    Object.entries(assets).map(([path, a]) => ({ path, kind: a.kind })), null, 2));
-  process.exit(0);
-}
-
 const outRoot = process.argv.includes('--out')
   ? process.argv[process.argv.indexOf('--out') + 1]
   : process.cwd();
 
-for (const [rel, asset] of Object.entries(assets)) {
+const studyMode = process.argv.includes('--studies');
+const output = studyMode ? {} : assets;
+const sheets = { '': studies, ...variations };
+if (studyMode) {
+  for (const name of Object.keys(setting)) {
+    toolLogos(output, name, pairedMarks[name], `studies/initials/${name}`);
+  }
+  for (const [theme, rows] of Object.entries(sheets)) {
+    for (const [i, study] of rows.entries()) {
+      const folder = join('studies', theme.toLowerCase(), study.id ?? `0${i + 1}`);
+      for (const name of Object.keys(setting)) {
+        toolLogos(output, name, study[name].join(''), `${folder}/${name}`);
+      }
+    }
+  }
+}
+
+// The guard asks for the list rather than keeping its own copy of it, so a file added here
+// is covered the moment it is added.
+if (process.argv.includes('--manifest')) {
+  console.log(JSON.stringify(
+    Object.entries(output).map(([path, a]) => ({ path, kind: a.kind })), null, 2));
+  process.exit(0);
+}
+
+for (const [rel, asset] of Object.entries(output)) {
   const path = join(outRoot, rel);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, asset.svg);
   console.log(`  ${rel}  (${asset.kind})`);
 }
-console.log(`\n${Object.keys(assets).length} files. The mise task draws icon.png from icon.svg, and the files that --rasters lists.`);
+if (studyMode) {
+  for (const [theme, rows] of Object.entries(sheets)) {
+    const folder = join(outRoot, 'studies', theme.toLowerCase());
+    const title = theme || 'yidam &amp; tonpa';
+    writeFileSync(join(folder, 'pairs.svg'), proof(false, rows, title));
+    writeFileSync(join(folder, 'sizes.svg'), proof(true, rows, title));
+  }
+  process.exit(0);
+}
+console.log(`\n${Object.keys(assets).length} files. The mise task draws the files that --rasters lists.`);

@@ -1,10 +1,8 @@
 # design
 
 The home of the RigpAI brand and design system. RigpAI (say "rig-pie") makes tools for people and agents who work together.
-[yidam](https://github.com/goedelsoup/yidam) is one of them, and its design lives here too, as a layer on top of the parent.
-
-> **Early version.** The parent has its logo, colours and fonts, and two pages of guidelines. yidam's layer is complete, and
-> looks exactly as it did before.
+[yidam](https://github.com/goedelsoup/yidam) and [tonpa](https://github.com/rigpai/tonpa-index) each have a design layer
+that builds on the parent.
 
 The name is written **RigpAI** in text. Names in code, folders and addresses are lower case: `rigpai`. The brand is on one page,
 [`rigpai/guidelines/brand.html`](rigpai/guidelines/brand.html), and what every tool shares is on another,
@@ -14,12 +12,49 @@ Use [Aligned](rigpai/assets/logo.svg) for the primary logo and [Stacked](rigpai/
 placements. [Current](rigpai/assets/logo-mark.svg) is the standalone symbol and [favicon](rigpai/assets/favicon.svg).
 The two logo layouts share the outlined Signature wordmark.
 
+## Official logos for yidam and tonpa
+
+**Cuttings** pairs a branching shoot with a trail sign.
+
+<img src="yidam/assets/logo.svg" height="56" alt="yidam"> &nbsp;&nbsp;&nbsp; <img src="tonpa/assets/logo.svg" height="56" alt="tonpa">
+
+The [yidam](yidam/assets) shoot sweeps down into a lowercase **y**. The [tonpa](tonpa/assets)
+canopy sits above the curved foot of a **t**. Both use pine and custom serif lettering drawn as paths.
+
+| Placement | Asset |
+| --- | --- |
+| Browser tab | `favicon.svg` follows the browser theme |
+| Symbol at 16–20 px | `logo-mark-small.svg` has a sturdier stem and wider gaps |
+| Symbol above 20 px | `logo-mark.svg` preserves the long taper and curved foot |
+| Header at 24 px and up | `logo.svg` combines the symbol and name |
+| Name alone | `wordmark.svg` |
+
+Use the `-dark.svg` versions on dark backgrounds. The yidam bundle also includes docs and VS Code icons.
+The tonpa bundle includes home screen icons and a social image for the public index.
+
+Edit `scripts/mark-generate.mjs` and run `mise run mark-generate` to redraw the logos. The checks compare both
+sets of nine SVGs against the approved artwork in `test/reference/cuttings.sha256`. Change those checksums
+only when adopting new artwork.
+
+### Design studies
+
+The studies stay out of the bundles. The early circle and square pair is in `dist/studies/initials/` after generation.
+
+To compare the six original pairs, run `node scripts/mark-generate.mjs --studies --out dist`.
+Open `dist/studies/pairs.svg` for the symbols and lockups or `dist/studies/sizes.svg` at 100% for the
+16, 24 and 32 px proofs. Each numbered folder holds both tools’ SVGs. The studies retain the original lettering.
+
+The same command makes two more sets of proofs in `dist/studies/cuttings/` and `dist/studies/bearings/`.
+Each sheet starts with the original pair (C0 or B0) and shows three variations. The folder for each row
+contains the light and dark marks, lockups and adaptive favicons.
+
 ## How the layers work
 
 | Folder | What it holds |
 | --- | --- |
 | [`rigpai/`](rigpai) | The parent: the role names and their default values, spacing, radii, motion, the type scale, and general components |
 | [`yidam/`](yidam) | What yidam changes and adds: its colours, fonts, accent themes, extra roles, extra components, logo and guidelines |
+| [`tonpa/`](tonpa) | The index logo and related artwork. The index inherits the parent’s styles and components |
 
 - **The parent defines the roles**, such as `--surface-base`, `--text-primary` and `--action-bg`. They are in
   [`rigpai/tokens/semantic.css`](rigpai/tokens/semantic.css), and each has a light and a dark value.
@@ -89,11 +124,12 @@ You need [mise](https://mise.jdx.dev) and `rsvg-convert` (macOS: `brew install l
 
 ## Use a release
 
-Each release has two archives and a `SHA256SUMS` file:
+The build produces three archives and a `SHA256SUMS` file.
 
 - **`rigpai-v….tar.gz`**: the parent alone.
 - **`yidam-v….tar.gz`**: the parent and yidam's layer, combined into the layout of `yidam/design`. Its consumers need no
   path changes.
+- **`tonpa-v….tar.gz`** includes the parent styles and components with tonpa’s own `design/assets/`.
 
 In each archive:
 
@@ -126,7 +162,8 @@ The same sources always give the same archives, on any computer with the pinned 
 yidam's layer was copied from [`goedelsoup/yidam`](https://github.com/goedelsoup/yidam) at commit
 [`a93bf60b2be801787ae15467aed9ad3de1f2182e`](https://github.com/goedelsoup/yidam/tree/a93bf60b2be801787ae15467aed9ad3de1f2182e/yidam/design).
 The older history is there. `test/reference/` holds that commit's token files and a checksum of every design file, and the
-checks compare the bundle with them.
+checks compare the bundle with them. Cuttings replaces the original logo files. The only new design files
+besides `tokens.json` are the adaptive favicon and the two small marks.
 
 **yidam uses this bundle.** Since `goedelsoup/yidam#3295`, `yidam/design` in yidam is a copy of a release, and a check
 there fails on a hand edit. So a change to yidam's design starts here:
@@ -145,7 +182,7 @@ because yidam no longer has the script that made it:
 1. Save `project/design-system.json` from the artifact, for example as `/tmp/live-index.json`. It holds the logo records.
    Each one names a file that was uploaded to the artifact. The script keeps the records and does not make them.
 2. From a clean `main`, run `mise run design-sync /tmp/ds --index /tmp/live-index.json`. It fails if a preview does not render.
-3. Compare the artifact's six logo files with `yidam/assets/`. The script does not. If one differs, upload all six
+3. Compare the artifact's six logo records with their matching filenames in `yidam/assets/`. The script does not. If one differs, upload all six
    SVG files with the claude.ai artifact tools after the owner agrees. Then, in `/tmp/ds/project/design-system.json`,
    give each record the `blob` and `size` that its upload returned.
 4. After the owner agrees, send the files in `/tmp/ds/project` that differ from the artifact's with the same tools,
@@ -195,9 +232,8 @@ because yidam no longer has the script that made it:
 **Tools**
 
 - `rsvg-convert` comes from the system, not from mise, so its version is not pinned.
-- `icon.png` is checked against its recorded checksum. CI does not draw it again, because another version could give other bytes.
-- The parent's PNG files are drawn again in CI and compared with the committed ones. The check allows the small
-  differences that another version of `rsvg-convert` makes at an edge.
+- CI redraws the PNGs, including the rounded VS Code tile, and compares the pixels with the committed images.
+  The check allows slight differences at edges between renderer versions.
 - Every component tracks hover and press in React state. On a page rendered to HTML with no JavaScript, a `Button` keeps
   its resting colours. Changing that needs a stylesheet for components, which the system does not have.
 

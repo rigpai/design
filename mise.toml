@@ -24,7 +24,6 @@ run = "node scripts/release.mjs"
 description = "Regenerate every logo file. Needs rsvg-convert."
 run = [
   "node scripts/mark-generate.mjs",
-  "rsvg-convert -w 128 -h 128 yidam/icons/vscode/icon.svg -o yidam/icons/vscode/icon.png",
   "node scripts/mark-generate.mjs --draw",
 ]
 

@@ -1,20 +1,21 @@
 ---
 name: rigpai-design
-description: Use this skill to design interfaces and assets for RigpAI or for yidam, one of its tools, in production code or in throwaway prototypes and mocks. It covers both brands' colours, type, fonts, logos and components, and how to pick between them.
+description: Use this skill to design interfaces and assets for RigpAI, yidam or tonpa, in production code or in throwaway prototypes and mocks. It covers the brands’ colours, type, fonts, logos and components, and how to pick between them.
 user-invocable: true
 ---
 
 First decide which brand the work is for. Ask if it is not clear.
 
 - **yidam**, and the repositories made from it: read `yidam/readme.md`. It covers the voice, colours, themes, type and logo.
+- **tonpa** uses the parent styles with its own Cuttings logo. Read `tonpa/readme.md`.
 - **RigpAI itself**, or a tool with no layer of its own: use the parent in `rigpai/`. Read `rigpai/guidelines/brand.html`
   for the brand, and `rigpai/guidelines/system.html` for the palette, type scale, space and motion. The ground is warm
   paper. Pine is for the logo and the main action, and clay is for links. Headings are in Source Serif 4, paths and code
   are in IBM Plex Mono, and the rest is in Atkinson Hyperlegible Next.
 
-yidam keeps its own name and logo. RigpAI appears beside it only as a quiet line of text: "yidam, a RigpAI tool".
+Use the Cuttings files in the relevant tool’s `assets/` folder for yidam and tonpa. RigpAI appears beside it only as a quiet line of text: "yidam, a RigpAI tool".
 
-Run `mise run build`, then work from `dist/rigpai/design/` or `dist/yidam/design/`:
+Run `mise run build`, then work from `dist/rigpai/design/`, `dist/yidam/design/` or `dist/tonpa/design/`.
 
 - Load `tokens.css`. Use roles such as `--surface-base`, `--text-primary` and `--action-bg`, never a palette colour.
 - Import components from `index.js`. Each has a usage note beside it, in `components/<group>/<Name>.prompt.md`.
