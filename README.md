@@ -132,7 +132,9 @@ yidam until yidam uses the bundle. After that:
 
 **The brand**
 
-- A website, social images, slides and templates come later. So do guidelines beyond one page, and an app icon.
+- Slides and templates come later. So do guidelines beyond one page.
+- The app icon and the social image are in the light colours only. The social image is the logo alone, with no line of
+  text.
 - No trademark register has been searched for the logo.
 - `--font-mono` is the reader's own monospace font. The brand has not chosen one.
 - Pine is close to the green of a passed run, and clay to the red of danger. Those two were moved away from the brand colours.
@@ -167,6 +169,10 @@ yidam until yidam uses the bundle. After that:
 
 - `rsvg-convert` comes from the system, not from mise, so its version is not pinned.
 - `icon.png` is checked against its recorded checksum. CI does not draw it again, because another version could give other bytes.
+- The parent's PNG files are drawn again in CI and compared with the committed ones. The check allows the small
+  differences that another version of `rsvg-convert` makes at an edge.
+- Every component tracks hover and press in React state. On a page rendered to HTML with no JavaScript, a `Button` keeps
+  its resting colours. Changing that needs a stylesheet for components, which the system does not have.
 
 ## License
 

@@ -50,6 +50,21 @@ for (const [name, dir] of Object.entries(made)) {
 		assert.deepEqual(flag(/\b\d*\.?\d+m?s\b/g), []);
 	});
 
+	test(`${name}: Button with an address is a link that looks like the button`, () => {
+		const markup = render(dir, `import React from 'react'; import { Button } from './index.js';
+			export const Page = () => <><Button>Go</Button><Button href="/start/">Go</Button><Button href="/start/" disabled>Go</Button><Button disabled>Go</Button></>;`);
+		const [button, link, linkOff, buttonOff] = [...markup.matchAll(/<(button|a)\b([^>]*)>Go<\/\1>/g)].map(([, tag, attributes]) => ({ tag, attributes, style: attributes.match(/style="([^"]*)"/)[1] }));
+		assert.deepEqual([button.tag, link.tag, linkOff.tag, buttonOff.tag], ['button', 'a', 'a', 'button']);
+		assert.match(link.attributes, /^ href="\/start\/" style=/);
+		// Only what a button has by itself is added.
+		const added = 'text-decoration:none;box-sizing:border-box;';
+		assert.ok(link.style.includes(added));
+		assert.equal(link.style.replace(added, ''), button.style);
+		assert.equal(linkOff.style.replace(added, ''), buttonOff.style);
+		// A link cannot be disabled, so it stops being one, and says so.
+		assert.match(linkOff.attributes, /^ role="link" aria-disabled="true" style=/);
+	});
+
 	test(`${name}: Dialog is a modal dialog to a keyboard and a screen reader`, () => {
 		const dialog = code['components/feedback/Dialog.jsx'];
 		for (const part of ['role="dialog"', 'aria-modal="true"', 'aria-labelledby={titleId}', 'aria-describedby={bodyId}', 'aria-label="Close"', "e.key === 'Escape'", "e.key !== 'Tab'", 'e.shiftKey', 'opener.focus()', 'removeEventListener'])

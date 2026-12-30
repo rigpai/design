@@ -38,63 +38,16 @@
 // through <use>, is not counted here.
 
 import { execFileSync } from 'node:child_process';
-import { inflateSync } from 'node:zlib';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
+import { decode } from './lib/png.mjs';
 
 // ── PNG ────────────────────────────────────────────────────────────────────
-//
-// rsvg-convert writes 8-bit RGBA, non-interlaced, which is the only shape decoded here; a
-// file that is anything else is a changed toolchain and should say so rather than be
-// guessed at.
 function alphaChannel(png) {
-  if (png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
-    throw new Error('not a PNG');
-  }
-  const width = png.readUInt32BE(16);
-  const height = png.readUInt32BE(20);
-  const [depth, colorType, , , interlace] = [png[24], png[25], png[26], png[27], png[28]];
-  if (depth !== 8 || colorType !== 6 || interlace !== 0) {
-    throw new Error(`expected 8-bit RGBA non-interlaced, got depth=${depth} colorType=${colorType} interlace=${interlace}`);
-  }
-
-  const idat = [];
-  for (let off = 8; off < png.length; ) {
-    const len = png.readUInt32BE(off);
-    const type = png.subarray(off + 4, off + 8).toString('latin1');
-    if (type === 'IDAT') idat.push(png.subarray(off + 8, off + 8 + len));
-    off += 12 + len;
-  }
-  const raw = inflateSync(Buffer.concat(idat));
-
-  // Un-filter. Each scanline is prefixed with its filter type and is decoded against the
-  // reconstructed line above it, so this has to run in order and cannot be vectorised away.
-  const bpp = 4;
-  const stride = width * bpp;
-  const out = Buffer.alloc(height * stride);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? out[y * stride + x - bpp] : 0;
-      const b = y > 0 ? out[(y - 1) * stride + x] : 0;
-      const c = x >= bpp && y > 0 ? out[(y - 1) * stride + x - bpp] : 0;
-      let v = line[x];
-      if (filter === 1) v += a;
-      else if (filter === 2) v += b;
-      else if (filter === 3) v += (a + b) >> 1;
-      else if (filter === 4) {
-        const p = a + b - c;
-        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
-        v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      } else if (filter !== 0) throw new Error(`unknown PNG filter ${filter}`);
-      out[y * stride + x] = v & 0xff;
-    }
-  }
-
+  const { width, height, data } = decode(png);
   const alpha = [];
-  for (let i = 3; i < out.length; i += 4) alpha.push(out[i]);
+  for (let i = 3; i < data.length; i += 4) alpha.push(data[i]);
   return { width, height, alpha };
 }
 
