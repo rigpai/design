@@ -138,10 +138,14 @@ there fails on a hand edit. So a change to yidam's design starts here:
 yidam's [Design System artifact](https://claude.ai/artifact/HnyAyhDWgAFRTeVx6f2CPr) covers yidam only. It is made from here,
 because yidam no longer has the script that made it:
 
-1. Save `project/design-system.json` from the artifact, for example as `/tmp/live-index.json`. It holds the logo records,
-   which nothing here can make again.
+1. Save `project/design-system.json` from the artifact, for example as `/tmp/live-index.json`. It holds the logo records.
+   Each one names a file that was uploaded to the artifact. The script keeps the records and does not make them.
 2. From a clean `main`, run `mise run design-sync /tmp/ds --index /tmp/live-index.json`. It fails if a preview does not render.
-3. After the owner agrees, publish `/tmp/ds/project` with the claude.ai artifact tools, `project/design-system.json` last.
+3. Compare the artifact's six logo files with `yidam/assets/`. The script does not. If one differs, upload all six
+   SVG files with the claude.ai artifact tools after the owner agrees. Then, in `/tmp/ds/project/design-system.json`,
+   give each record the `blob` and `size` that its upload returned.
+4. After the owner agrees, send the files in `/tmp/ds/project` that differ from the artifact's with the same tools,
+   `project/design-system.json` last. Read the index from the artifact again just before, and stop if it has changed.
 
 ## Unfinished
 
