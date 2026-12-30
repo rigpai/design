@@ -10,6 +10,10 @@ The name is written **RigpAI** in text. Names in code, folders and addresses are
 [`rigpai/guidelines/brand.html`](rigpai/guidelines/brand.html), and what every tool shares is on another,
 [`rigpai/guidelines/system.html`](rigpai/guidelines/system.html). Open them from a clone, because GitHub shows only their source.
 
+Use [Aligned](rigpai/assets/logo.svg) for the primary logo and [Stacked](rigpai/assets/logo-stacked.svg) in square
+placements. [Current](rigpai/assets/logo-mark.svg) is the standalone symbol and [favicon](rigpai/assets/favicon.svg).
+The two logo layouts share the outlined Signature wordmark.
+
 ## How the layers work
 
 | Folder | What it holds |
@@ -165,8 +169,8 @@ because yidam no longer has the script that made it:
 
 - `Badge` and `Tag` still exist twice. The parent's now have `tone-1` and `tone-2`, which in yidam look the same as its `gold`
   and `rigpa`. yidam's files stay for the names its code already uses, for `ma`, and for the three claim variants.
-- `Avatar`, `Toast` and the form controls now read neutral roles: `--avatar-*`, `--notice-*` and `--shadow-focus`. yidam sets
-  each to the value it had before.
+- `Avatar`, `Toast` and the form controls now read neutral roles: `--avatar-*`, `--notice-*`, `--control-border`,
+  `--field-error-text` and `--shadow-focus`. yidam sets each to the value it had before.
 - `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.
 - `CoverageBar` and `StatusMeter` are general in code, but their wording is about software tests.
 - yidam sets its own corner radii now, because the parent's are rounder.

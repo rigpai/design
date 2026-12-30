@@ -47,6 +47,11 @@ for (const [name, dir] of Object.entries(bundles())) {
 			const final = compute(loaded, { themes: [mode] });
 			const names = [...final.keys()].map((k) => k.slice(2));
 			const value = (n) => final.get(`--${n}`);
+			if (name === PARENT) {
+				assert.ok(contrast(value('control-border'), value('surface-raised')) >= 3, 'control border');
+				for (const surface of SURFACES)
+					assert.ok(contrast(value('field-error-text'), value(surface)) >= NEEDED, `validation on ${surface}`);
+			}
 			const text = names.filter((n) => n.startsWith('text-') && isColour(value(n)));
 			assert.deepEqual(text.filter((n) => !GROUNDS[n] && !EXEMPT.includes(n)), [], 'text roles with no ground listed');
 

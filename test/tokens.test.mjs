@@ -27,6 +27,10 @@ test('yidam: every token has the same final value as at the recorded commit', ()
 					const themes = inner === null ? [outer] : [outer, inner];
 					const was = compute(before, { dark, still, themes });
 					const is = compute(loaded.yidam, { dark, still, themes });
+					for (const [role, previous] of Object.entries({
+						'control-border': 'border-ui', 'field-error-text': 'danger-text',
+						'notice-error-bg': 'danger-bg', 'notice-error-fg': 'danger-fg',
+					})) assert.equal(is.get(`--${role}`), was.get(`--${previous}`), `${role} with ${JSON.stringify({ dark, still, themes })}`);
 					for (const [name, value] of was) {
 						assert.equal(is.get(name), value, `${name} with ${JSON.stringify({ dark, still, themes })}`);
 						compared++;

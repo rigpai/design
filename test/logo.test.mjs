@@ -82,6 +82,8 @@ test('every PNG is its file drawn again, with no see-through pixel', () => {
 const KINDS = {
 	mark: { floor: 60, fit: 'box', sizes: '16,20,24,32,128', square: true, maxElements: 5, counters: true },
 	lockup: { floor: 50, fit: 'height', sizes: '20,24,32,64' },
+	// The stacked name is smaller relative to the full design. Use it at 48px and up.
+	stacked: { floor: 50, fit: 'height', sizes: '48,64,128' },
 	wordmark: { floor: 45, fit: 'height', sizes: '16,20,24,64' },
 	// These two carry their own ground. An icon is never as small as a browser tab's.
 	icon: { floor: 60, fit: 'box', sizes: '48,180,192,512', square: true, maxElements: 5, counters: true, ground: true },
@@ -91,6 +93,7 @@ for (const [kind, rule] of Object.entries(KINDS)) {
 	test(`every ${kind} is legible at the sizes it is used at`, () => {
 		// Needs rsvg-convert. Without it this fails, because a check that skips itself looks like a pass.
 		const files = manifest.filter((a) => a.kind === kind).map((a) => a.path);
+		assert.ok(files.length, `no ${kind} assets`);
 		const scores = JSON.parse(node('scripts/mark-score.mjs', ...files, `--sizes=${rule.sizes}`, `--fit=${rule.fit}`, '--json'));
 		assert.equal(scores.length, files.length);
 		for (const s of scores) {
