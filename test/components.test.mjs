@@ -84,3 +84,29 @@ test('one sample page renders under every bundle, with only the stylesheet chang
 	// A tool's own version of a component also has to work on the page.
 	for (const dir of Object.values(made)) assert.ok(render(dir).length > 5000);
 });
+
+test('repeated labels, descriptions and validation stay attached to their own controls', () => {
+	for (const name of ['Input', 'Select', 'Textarea']) {
+		const html = render(made[PARENT], `
+			import React from 'react';
+			import { ${name} as Field } from './index.js';
+			export const Page = () => <>
+				<Field label="Name" helper="First" aria-describedby="extra" />
+				<Field label="Name" error="Required" helper="Hidden" />
+				<Field id="explicit" label="Other" />
+			</>;`);
+		const ids = [...html.matchAll(/<label for="([^"]+)"/g)].map((m) => m[1]);
+		assert.equal(new Set(ids).size, 3, name);
+		assert.equal(ids[2], 'explicit');
+		const controls = [...html.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].map((m) => m[0]);
+		for (const [index, id] of ids.entries()) assert.ok(controls[index].includes(`id="${id}"`));
+		assert.match(controls[1], /aria-invalid="true"/);
+		assert.doesNotMatch(html, /Hidden/);
+		for (const [index, message] of ['First', 'Required'].entries()) {
+			const refs = controls[index].match(/aria-describedby="([^"]+)"/)[1].split(' ');
+			if (!index) assert.ok(refs.includes('extra'));
+			const id = refs.find((ref) => ref !== 'extra');
+			assert.ok(html.includes(`id="${id}"`) && html.split(`id="${id}"`)[1].split('>')[1].startsWith(message));
+		}
+	}
+});
