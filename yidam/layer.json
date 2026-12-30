@@ -1,0 +1,6 @@
+{
+  "name": "yidam",
+  "title": "yidam",
+  "replaces": ["tokens/colors.css", "tokens/fonts.css"],
+  "vocabulary": ["corpus", "sangha", "elector", "epistemic", "rigpa", "ma", "sid", "tara", "kal", "manny", "ink", "gold", "jade", "crimson", "saffron", "vermilion"]
+}

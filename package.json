@@ -1,0 +1,18 @@
+{
+	"name": "@rigpai/design",
+	"version": "0.1.0",
+	"private": true,
+	"description": "The RigpAI brand and design system, and the design layers of its tools",
+	"license": "MIT",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/rigpai/design.git"
+	},
+	"devDependencies": {
+		"esbuild": "0.28.2",
+		"oxlint": "1.100.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	}
+}

@@ -1,0 +1,32 @@
+[settings]
+lockfile = true
+
+[tools]
+node = "24.24.0"
+
+[tasks.check]
+description = "Run every check. Needs rsvg-convert (macOS: brew install librsvg)."
+run = "npm ci --silent && node --test 'test/*.test.mjs'"
+
+[tasks.build]
+description = "Build the bundles into dist/."
+run = "node scripts/build.mjs"
+
+[tasks.sample]
+description = "Render the sample page under every bundle, into dist/sample/."
+run = "node scripts/sample.mjs"
+
+[tasks.release]
+description = "Pack the bundles and their checksums into dist/release/. Publishes nothing."
+run = "node scripts/release.mjs"
+
+[tasks.mark-generate]
+description = "Regenerate every logo file. Needs rsvg-convert."
+run = [
+  "node scripts/mark-generate.mjs",
+  "rsvg-convert -w 128 -h 128 yidam/icons/vscode/icon.svg -o yidam/icons/vscode/icon.png",
+]
+
+[tasks.design-sync]
+description = "Build the claude.ai artifact's files: `mise run design-sync <out-dir> [--index <live index>]`. Publishes nothing."
+run = "node scripts/design-sync.mjs"

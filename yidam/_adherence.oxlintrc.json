@@ -1,0 +1,29 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "ignorePatterns": [
+    "index.js"
+  ],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "**/core/**",
+              "**/feedback/**",
+              "**/forms/**",
+              "**/knowledge/**",
+              "**/measurement/**",
+              "**/navigation/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ]
+  }
+}

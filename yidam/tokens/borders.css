@@ -1,0 +1,37 @@
+/* ─────────────────────────────────────────────────────────────────
+   yidam · Border colours
+   Radii and border widths come from the parent.
+   ───────────────────────────────────────────────────────────────── */
+
+:root {
+
+  /* ── Border color aliases (semantic) ────────────────────────────── */
+  /* These reference ink tokens; keep in sync with semantic.css       */
+  --border-subtle:  var(--ink-100);
+  --border-default: var(--ink-200);
+  --border-strong:  var(--ink-300);
+  --border-accent:  var(--gold-300);
+  --border-focus:   var(--gold-400);
+}
+
+/* ── Dark ── the aliases on a dark ground (goedelsoup/yidam#1683) ───────────────────
+   Selected as semantic.css's dark set is, and identical between the
+   two blocks; `test/tokens.test.mjs` compares them. `--border-strong` is
+   the one an interactive card hovers to, so it holds 3:1 here. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --border-subtle:  var(--ink-800);
+    --border-default: var(--ink-700);
+    --border-strong:  var(--ink-500);
+    --border-accent:  var(--gold-600);
+    --border-focus:   var(--gold-400);
+  }
+}
+
+[data-theme="dark"] {
+  --border-subtle:  var(--ink-800);
+  --border-default: var(--ink-700);
+  --border-strong:  var(--ink-500);
+  --border-accent:  var(--gold-600);
+  --border-focus:   var(--gold-400);
+}
