@@ -39,6 +39,16 @@ test('no brand token is named after a tool term or the organization', () => {
 	assert.deepEqual(names.filter((n) => /^--rigpa/.test(n)), []);
 });
 
+test("the parent's system page shows every specimen card, at the card's own height", () => {
+	const dir = join(parentDir, 'guidelines');
+	const cards = walk(dir).filter((f) => f.endsWith('.card.html')).sort();
+	assert.ok(cards.length > 10, `only ${cards.length} cards found`);
+	const shown = new Map([...read(dir)('system.html').matchAll(/<iframe src="([^"]+)"[^>]* height="(\d+)"/g)].map((m) => [m[1], m[2]]));
+	assert.deepEqual([...shown.keys()].sort(), cards);
+	// A frame that is shorter than its card cuts the card off, and nothing reports it.
+	for (const card of cards) assert.equal(shown.get(card), read(dir)(card).match(/viewport="\d+x(\d+)"/)?.[1], card);
+});
+
 /** `{ prop: 'type' }` from a component's .d.ts. */
 function props(text, name) {
 	const body = text.match(new RegExp(`interface ${name}Props \\{([\\s\\S]*?)\\n\\}`))?.[1];

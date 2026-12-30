@@ -35,9 +35,7 @@ for (const [name, dir] of Object.entries(made)) {
 	});
 
 	test(`${name}: no component spells a colour`, () => {
-		// The dimming layer behind a dialog is the same on both grounds, and no role names it.
-		const scrim = (f, m) => f.endsWith('/Dialog.jsx') && m === 'rgba(13, 12, 11, 0.48)';
-		assert.deepEqual(flag(/#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch)\([^)]*\)/gi, scrim), []);
+		assert.deepEqual(flag(/#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch)\([^)]*\)/gi), []);
 	});
 
 	test(`${name}: no component reads a palette colour`, () => {
