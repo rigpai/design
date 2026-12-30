@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { walk } from '../scripts/lib/files.mjs';
-import { ROOT, TOOLS, read } from './setup.mjs';
+import { PARENT, ROOT, TOOLS, isColour, read } from './setup.mjs';
 
 const node = (...args) => execFileSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -32,14 +32,25 @@ test("the generator's output is byte for byte yidam's files at the recorded comm
 			'yidam/icons/docs/logo-mark-dark.svg': 'yidam/web/docs/src/assets/logo-mark-dark.svg',
 		})[path] ?? path.replace('yidam/assets/', 'yidam/design/assets/').replace('yidam/icons/vscode/', 'yidam/editors/vscode/resources/');
 	const before = new Map(read(ROOT)('test/reference/SHA256SUMS').trim().split('\n').map((l) => l.split('  ').reverse()));
-	for (const { path } of manifest) assert.equal(sha(readFileSync(join(out, path))), before.get(there(path)), path);
+	const yidam = manifest.filter((a) => a.path.startsWith('yidam/'));
+	assert.ok(yidam.length > 10);
+	for (const { path } of yidam) assert.equal(sha(readFileSync(join(out, path))), before.get(there(path)), path);
 	assert.equal(sha(readFileSync(join(ROOT, RASTER))), before.get(there(RASTER)), RASTER);
 });
 
 test('no logo file that the generator does not make', () => {
 	const known = new Set([...manifest.map((a) => a.path), RASTER]);
-	const found = TOOLS.flatMap((t) => walk(join(ROOT, t.dir)).filter((f) => /^(assets|icons)\//.test(f)).map((f) => `${t.dir}/${f}`));
+	const found = [PARENT, ...TOOLS.map((t) => t.dir)].flatMap((dir) => walk(join(ROOT, dir)).filter((f) => /^(assets|icons)\//.test(f)).map((f) => `${dir}/${f}`));
 	assert.deepEqual(found.filter((f) => !known.has(f)), []);
+});
+
+test("the parent's logo uses only colours from its palette", () => {
+	const palette = read(join(ROOT, PARENT))('tokens/colors.css');
+	const files = manifest.filter((a) => a.path.startsWith(`${PARENT}/`));
+	assert.ok(files.length > 5, 'the parent has no logo');
+	const used = files.flatMap(({ path }) => [...read(ROOT)(path).matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0]));
+	assert.ok(used.length > 5 && used.every(isColour));
+	assert.deepEqual(used.filter((c) => !palette.includes(`${c};`)), []);
 });
 
 // What each kind has to keep at its smallest sizes. A mark has to survive a browser tab. A lockup

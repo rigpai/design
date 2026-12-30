@@ -3,8 +3,7 @@
 The parent system. Its tools inherit from it. Built from [rigpai/design](https://github.com/rigpai/design), whose README
 explains the layers.
 
-> **Temporary values.** The colours and fonts are plain and neutral until a brand direction is chosen.
-
+- Read `guidelines/brand.html` for the logo, colours and type. The logo files are in `assets/`.
 - Load `tokens.css`, and use the roles in `tokens/semantic.css`. Do not use a palette colour from `tokens/colors.css` directly.
 - Import components from `index.js`. Each has a usage note beside it, in `components/<group>/<Name>.prompt.md`. The page that
   uses them provides React.

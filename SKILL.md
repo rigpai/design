@@ -7,8 +7,9 @@ user-invocable: true
 First decide which brand the work is for. Ask if it is not clear.
 
 - **yidam**, and the repositories made from it: read `yidam/readme.md`. It covers the voice, colours, themes, type and logo.
-- **RigpAI itself**, or a tool with no layer of its own: use the parent in `rigpai/`. Its values are temporary until a brand
-  direction is chosen, so say that in what you make, and do not invent a logo.
+- **RigpAI itself**, or a tool with no layer of its own: use the parent in `rigpai/`, and read `rigpai/guidelines/brand.html`.
+  Pine is for the logo and the main action, and clay is for links. Headings are in Source Serif 4. The rest is in Atkinson
+  Hyperlegible Next.
 
 yidam keeps its own name and logo. RigpAI appears beside it only as a quiet line of text: "yidam, a RigpAI tool".
 

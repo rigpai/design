@@ -3,10 +3,11 @@
 The home of the RigpAI brand and design system. RigpAI (say "rig-pie") makes tools for people and agents who work together.
 [yidam](https://github.com/goedelsoup/yidam) is one of them, and its design lives here too, as a layer on top of the parent.
 
-> **First version.** The parent has plain, temporary values until a brand direction is chosen. yidam's layer is complete,
-> and looks exactly as it did before.
+> **First version.** The parent has its logo, colours and fonts, and one page of guidelines. yidam's layer is complete, and
+> looks exactly as it did before.
 
-The name is written **RigpAI** in text. Names in code, folders and addresses are lower case: `rigpai`.
+The name is written **RigpAI** in text. Names in code, folders and addresses are lower case: `rigpai`. The brand is on one page:
+[`rigpai/guidelines/brand.html`](rigpai/guidelines/brand.html). Open it from a clone, because GitHub shows only its source.
 
 ## How the layers work
 
@@ -29,6 +30,7 @@ A build combines the parent and a layer:
 - **Any other file** in the layer replaces the parent's file with the same path. That is how yidam has its own `Badge` and `Tag`.
 - **Files listed in `replaces`**, in `layer.json`, are taken whole from the tool. yidam uses its own palette and fonts, so the
   parent's never reach it.
+- **The parent's logo and guidelines** stay out of a tool's bundle.
 
 In yidam, `--rigpa-*` is a blue that means settled understanding. It is not the RigpAI brand colour. Brand colours are named
 `--brand-*`, and a check refuses a parent token that starts with `--rigpa`.
@@ -130,8 +132,11 @@ yidam until yidam uses the bundle. After that:
 
 **The brand**
 
-- The parent's colours and fonts are temporary. It has no logo and no guidelines yet.
-- A website, social images, slides and templates come later.
+- A website, social images, slides and templates come later. So do guidelines beyond one page, and an app icon.
+- No trademark register has been searched for the logo.
+- `--font-mono` is the reader's own monospace font. The brand has not chosen one.
+- Pine is close to the green of a passed run, and clay to the red of danger. Those two were moved away from the brand colours.
+  Check them again if either changes.
 
 **The split, and what may move**
 
@@ -141,6 +146,7 @@ yidam until yidam uses the bundle. After that:
   each to the value it had before.
 - `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.
 - `CoverageBar` and `StatusMeter` are general in code, but their wording is about software tests.
+- yidam sets its own corner radii now, because the parent's are rounder.
 - `Dialog` spells the colour of its dimming layer. No role names it.
 - yidam's `readme.md` describes the whole system. Parts of it, such as spacing and motion, belong in the parent's guidelines.
 - The specimen cards in `yidam/guidelines/` stay with yidam, including those that show inherited values.
@@ -165,4 +171,4 @@ yidam until yidam uses the bundle. After that:
 ## License
 
 [MIT](LICENSE). Each font family has its own license, the SIL Open Font License 1.1, beside its files in
-[`yidam/tokens/fonts/`](yidam/tokens/fonts).
+[`rigpai/tokens/fonts/`](rigpai/tokens/fonts) and [`yidam/tokens/fonts/`](yidam/tokens/fonts).
