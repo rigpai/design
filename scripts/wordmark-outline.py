@@ -12,9 +12,11 @@ So the font is a build-time input exactly once, here, and its output is committe
 
     $ python3 scripts/wordmark-outline.py ~/fonts/Spectral-Regular.ttf yidam 100 0.04
 
-Kerning is not applied. GPOS is not read here, and at the tracking the wordmark uses the
-pairs in "yidam" carry no kerning worth the dependency. Check the output by eye if the word
-ever changes.
+GPOS is not read here, so kerning is not applied by itself. "yidam" needs none at its tracking.
+"RigpAI" does: without it the p and the A stand apart. Pass one adjustment per letter as a fifth
+argument, in font units, taken from any shaper. Check the output by eye if the word ever changes.
+
+    $ python3 scripts/wordmark-outline.py SourceSerif4-600.ttf RigpAI 100 -0.02 0,0,-2,-31,-7,0
 
 Needs fontTools:  python3 -m venv .venv && .venv/bin/pip install fonttools
 """
@@ -29,7 +31,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 
-def outline(font_path, word, size, tracking_em=0.0):
+def outline(font_path, word, size, tracking_em=0.0, kerning=None):
     """Return (path_data, ink_bounds) with the baseline at y=0 and the em at `size` units."""
     font = TTFont(font_path)
     upm = font["head"].unitsPerEm
@@ -43,7 +45,7 @@ def outline(font_path, word, size, tracking_em=0.0):
     parts = []
     x = 0.0
 
-    for ch in word:
+    for ch, kern in zip(word, kerning or [0] * len(word)):
         name = cmap[ord(ch)]
         # Font space is y-up and SVG is y-down, so the y scale is negated.
         transform = Transform(scale, 0, 0, -scale, x, 0)
@@ -53,7 +55,7 @@ def outline(font_path, word, size, tracking_em=0.0):
         if commands:
             parts.append(commands)
         glyphs[name].draw(TransformPen(bounds, transform))
-        x += hmtx[name][0] * scale + track
+        x += (hmtx[name][0] + kern) * scale + track
 
     return " ".join(parts), bounds.bounds
 
@@ -69,11 +71,12 @@ def round_path(data, places=2):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) not in (5, 6):
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    font_path, word, size, tracking = sys.argv[1:]
-    data, (x0, y0, x1, y1) = outline(font_path, word, float(size), float(tracking))
+    font_path, word, size, tracking = sys.argv[1:5]
+    kerning = [int(k) for k in sys.argv[5].split(",")] if len(sys.argv) == 6 else None
+    data, (x0, y0, x1, y1) = outline(font_path, word, float(size), float(tracking), kerning)
     data = round_path(data)
     print(f"// ink bounds: x {x0:.1f}..{x1:.1f}  y {y0:.1f}..{y1:.1f}", file=sys.stderr)
     print(f"// {len(data)} chars", file=sys.stderr)

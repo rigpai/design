@@ -3,7 +3,8 @@
 1. Ask the owner before you publish a release or a package, change a GitHub setting, or update the claude.ai artifact.
 2. Never create or fork `rigpai/yidam`, `rigpai/homebrew-tap`, `goedelsoup/yidam` or `goedelsoup/homebrew-tap`. It would block
    a transfer, or destroy GitHub's redirects.
-3. The owner chooses the brand direction. Show options, and do not settle on one.
+3. The owner chose the brand direction: a circle and a square, pine, and serif headings. Ask before you change it, and show
+   options.
 4. Everything here is public. Put no private value in git.
 5. The parent, `rigpai/`, never refers to a tool. Its components use only its own roles.
 6. A tool may give a role its own value and add roles. It may not rename one, remove one, or change what it means.

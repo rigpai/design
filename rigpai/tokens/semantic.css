@@ -20,8 +20,8 @@
   --text-disabled:   var(--neutral-300);
   --text-inverse:    var(--neutral-50);  /* on --surface-inverse and --notice-*-bg */
   --text-accent:     var(--brand-700);
-  --text-link:       var(--brand-600);
-  --text-link-hover: var(--neutral-950);
+  --text-link:       var(--clay-700);
+  --text-link-hover: var(--clay-800);
 
   /* ── Borders ───────────────────────────────────────────────────── */
   --border-ui:        var(--neutral-200);
@@ -115,8 +115,8 @@
     --text-disabled:   var(--neutral-600);
     --text-inverse:    var(--neutral-900);
     --text-accent:     var(--brand-300);
-    --text-link:       var(--brand-200);
-    --text-link-hover: var(--neutral-0);
+    --text-link:       var(--clay-300);
+    --text-link-hover: var(--clay-200);
 
     --border-ui:        var(--neutral-700);
     --border-ui-strong: var(--neutral-400);
@@ -186,8 +186,8 @@
   --text-disabled:   var(--neutral-600);
   --text-inverse:    var(--neutral-900);
   --text-accent:     var(--brand-300);
-  --text-link:       var(--brand-200);
-  --text-link-hover: var(--neutral-0);
+  --text-link:       var(--clay-300);
+  --text-link-hover: var(--clay-200);
 
   --border-ui:        var(--neutral-700);
   --border-ui-strong: var(--neutral-400);

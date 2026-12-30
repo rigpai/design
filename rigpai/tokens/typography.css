@@ -6,14 +6,13 @@
 :root {
 
   /* ── Font families ──────────────────────────────────────────────── */
-  /* TEMPORARY: system fonts, until the brand direction is chosen.     */
   /* Display: headings and titles                                      */
-  --font-display: system-ui, -apple-system, sans-serif;
+  --font-display: 'Source Serif 4', 'Georgia', serif;
   /* Serif: long-form prose                                            */
-  --font-serif:   'Georgia', serif;
+  --font-serif:   'Source Serif 4', 'Georgia', serif;
   /* UI: labels and controls                                           */
-  --font-ui:      system-ui, -apple-system, sans-serif;
-  /* Mono: paths, references and code                                  */
+  --font-ui:      'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+  /* Mono: paths, references and code. The reader's own, for now.      */
   --font-mono:    ui-monospace, 'Courier New', monospace;
 
   /* ── Size scale ─────────────────────────────────────────────────── */

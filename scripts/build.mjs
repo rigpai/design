@@ -59,6 +59,9 @@ function tokensJson(dir, name, version) {
 	)}\n`;
 }
 
+// The parent's own brand. A tool has its own logo and guidelines, and fonts too if it replaces them.
+const parentOnly = (tool) => ['assets', 'guidelines', ...(tool?.replaces?.includes('tokens/fonts.css') ? ['tokens/fonts'] : [])];
+
 const LAYER_ONLY = ['layer.json', 'icons', 'contrast-exceptions.json'];
 
 function build(root, out, tool) {
@@ -68,6 +71,7 @@ function build(root, out, tool) {
 	const dir = join(base, 'design');
 	mkdirSync(dir, { recursive: true });
 	cpSync(join(root, PARENT), dir, { recursive: true });
+	if (tool) for (const f of parentOnly(tool)) rmSync(join(dir, f), { recursive: true, force: true });
 
 	if (tool) {
 		const layer = join(root, tool.dir);
