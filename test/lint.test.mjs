@@ -9,8 +9,9 @@ const oxlint = (...args) => spawnSync(join(ROOT, 'node_modules/.bin/oxlint'), ar
 const made = bundles();
 
 for (const layer of [PARENT, ...TOOLS.map((t) => t.dir)]) {
-	const file = join(layer, CONFIG);
-	const config = JSON.parse(read(ROOT)(file));
+	// A tool with no component overrides inherits the parent's lint rules.
+	const file = join(made[layer], CONFIG);
+	const config = JSON.parse(read(made[layer])(CONFIG));
 
 	test(`${layer}: oxlint accepts the config, and knows every rule in it`, () => {
 		const shown = oxlint('--config', file, '--print-config');
@@ -36,8 +37,8 @@ for (const layer of [PARENT, ...TOOLS.map((t) => t.dir)]) {
 		assert.match(run.stdout, /no-restricted-imports/);
 	});
 
-	test(`${layer}: its sources pass the lint`, () => {
-		const run = oxlint('--config', file, '--deny-warnings', '--format=default', layer);
+	test(`${layer}: its sources and bundled components pass the lint`, () => {
+		const run = oxlint('--config', file, '--deny-warnings', '--format=default', layer, join(made[layer], 'components'));
 		assert.equal(run.status, 0, run.stdout);
 	});
 }

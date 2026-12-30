@@ -40,17 +40,29 @@ for (const [name, dir] of Object.entries(made)) {
 	});
 }
 
-test("yidam: the bundle has the layout of yidam/design at the recorded commit", () => {
+test("yidam: only tokens.json and the new Cuttings assets extend the original layout", () => {
 	const before = [...sums(read(ROOT)('test/reference/SHA256SUMS')).keys()].filter((f) => f.startsWith('yidam/design/')).map((f) => f.replace('yidam/design/', ''));
 	assert.ok(before.length > 150);
 	const now = walk(made.yidam);
 	assert.deepEqual(before.filter((f) => !now.includes(f)), [], 'missing');
-	assert.deepEqual(now.filter((f) => !before.includes(f)), ['tokens.json'], 'new');
+	assert.deepEqual(now.filter((f) => !before.includes(f)), [
+		'assets/favicon.svg', 'assets/logo-mark-small-dark.svg', 'assets/logo-mark-small.svg', 'tokens.json',
+	], 'new');
 });
 
-test('yidam: fonts, specimen cards and logo files are byte for byte what they were', () => {
+test('yidam: fonts and specimen cards are byte for byte what they were', () => {
 	const before = sums(read(ROOT)('test/reference/SHA256SUMS'));
-	const same = [...before].filter(([f]) => /^yidam\/design\/(assets|guidelines|tokens\/fonts)\//.test(f));
+	const same = [...before].filter(([f]) => /^yidam\/design\/(guidelines|tokens\/fonts)\//.test(f));
 	assert.ok(same.length > 60);
 	for (const [file, sum] of same) assert.equal(sha(join(made.yidam, file.replace('yidam/design/', ''))), sum, file);
 });
+
+for (const name of ['yidam', 'tonpa']) {
+	test(`${name}: the bundle carries its own Cuttings assets`, () => {
+		const source = join(ROOT, name, 'assets');
+		const bundled = join(made[name], 'assets');
+		assert.deepEqual(walk(bundled), walk(source));
+		for (const file of walk(source)) assert.equal(sha(join(bundled, file)), sha(join(source, file)), file);
+		assert.ok(existsSync(join(bundled, 'logo-mark-small.svg')));
+	});
+}

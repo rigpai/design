@@ -12,9 +12,6 @@ import { PARENT, ROOT, TOOLS, isColour, read } from './setup.mjs';
 const node = (...args) => execFileSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 const manifest = JSON.parse(node('scripts/mark-generate.mjs', '--manifest'));
-// Made from icon.svg by the mise task, because a renderer's version can change its bytes.
-const RASTER = 'yidam/icons/vscode/icon.png';
-// The pictures that a home screen or another site takes as PNG, and the file each is drawn from.
 const rasters = JSON.parse(node('scripts/mark-generate.mjs', '--rasters'));
 
 const out = mkdtempSync(join(tmpdir(), 'logo-'));
@@ -26,23 +23,28 @@ test('every logo file is what the generator makes', () => {
 	for (const { path } of manifest) assert.equal(read(ROOT)(path), read(out)(path), `${path}: run mise run mark-generate`);
 });
 
-test("the generator's output is byte for byte yidam's files at the recorded commit", () => {
-	// Where each file sits in yidam.
-	const there = (path) =>
-		({
-			'yidam/icons/docs/favicon.svg': 'yidam/web/docs/public/favicon.svg',
-			'yidam/icons/docs/logo-mark.svg': 'yidam/web/docs/src/assets/logo-mark.svg',
-			'yidam/icons/docs/logo-mark-dark.svg': 'yidam/web/docs/src/assets/logo-mark-dark.svg',
-		})[path] ?? path.replace('yidam/assets/', 'yidam/design/assets/').replace('yidam/icons/vscode/', 'yidam/editors/vscode/resources/');
-	const before = new Map(read(ROOT)('test/reference/SHA256SUMS').trim().split('\n').map((l) => l.split('  ').reverse()));
-	const yidam = manifest.filter((a) => a.path.startsWith('yidam/'));
-	assert.ok(yidam.length > 10);
-	for (const { path } of yidam) assert.equal(sha(readFileSync(join(out, path))), before.get(there(path)), path);
-	assert.equal(sha(readFileSync(join(ROOT, RASTER))), before.get(there(RASTER)), RASTER);
+test('both tools use the approved Cuttings artwork', () => {
+	const approved = read(ROOT)('test/reference/cuttings.sha256').trim().split('\n');
+	assert.equal(approved.length, 18);
+	for (const entry of approved) {
+		const [digest, path] = entry.split('  ');
+		assert.equal(sha(readFileSync(join(out, path))), digest, path);
+	}
+});
+
+test('yidam docs and editor use the same Cuttings mark', () => {
+	for (const file of ['logo-mark.svg', 'logo-mark-dark.svg', 'favicon.svg']) {
+		assert.equal(read(out)(`yidam/icons/docs/${file}`), read(out)(`yidam/assets/${file}`), file);
+	}
+	const pathData = (file) => read(out)(`yidam/${file}`).match(/ d="([^"]+)"/)[1];
+	for (const file of ['yidam.svg', 'icon.svg']) {
+		assert.equal(pathData(`icons/vscode/${file}`), pathData('assets/logo-mark.svg'), file);
+	}
+	assert.match(read(out)('yidam/icons/vscode/yidam.svg'), /fill="currentColor"/);
 });
 
 test('no logo file that the generator does not make', () => {
-	const known = new Set([...manifest.map((a) => a.path), RASTER, ...rasters.map((r) => r.path)]);
+	const known = new Set([...manifest.map((a) => a.path), ...rasters.map((r) => r.path)]);
 	const found = [PARENT, ...TOOLS.map((t) => t.dir)].flatMap((dir) => walk(join(ROOT, dir)).filter((f) => /^(assets|icons)\//.test(f)).map((f) => `${dir}/${f}`));
 	assert.deepEqual(found.filter((f) => !known.has(f)), []);
 });
@@ -56,9 +58,9 @@ test("the parent's logo uses only colours from its palette", () => {
 	assert.deepEqual(used.filter((c) => !palette.includes(`${c};`)), []);
 });
 
-test('every PNG is its file drawn again, with no see-through pixel', () => {
+test('every PNG matches its SVG, with opaque home screen icons and cards', () => {
 	assert.ok(rasters.length > 3);
-	for (const { path, from, width, height } of rasters) {
+	for (const { path, from, width, height, rounded } of rasters) {
 		assert.ok(manifest.some((a) => a.path === from), `${from}: the generator does not make it`);
 		const kept = decode(readFileSync(join(ROOT, path)));
 		const drawn = decode(execFileSync('rsvg-convert', ['-w', String(width), '-h', String(height), join(ROOT, from)], { maxBuffer: 1 << 26 }));
@@ -67,13 +69,46 @@ test('every PNG is its file drawn again, with no see-through pixel', () => {
 		// differ a lot, and all of them to differ a little. A changed shape or colour moves far more than that.
 		let [far, sum] = [0, 0];
 		for (let i = 0; i < kept.data.length; i += 4) {
-			assert.equal(kept.data[i + 3], 255, `${path}: a see-through pixel, which a phone shows as black`);
-			const apart = [0, 1, 2].map((c) => Math.abs(kept.data[i + c] - drawn.data[i + c]));
+			if (!rounded) assert.equal(kept.data[i + 3], 255, `${path}: a see-through pixel, which a phone shows as black`);
+			const apart = [0, 1, 2, 3].map((c) => Math.abs(kept.data[i + c] - drawn.data[i + c]));
 			if (apart.some((d) => d > 32)) far++;
 			sum += apart[0] + apart[1] + apart[2];
 		}
 		const mean = sum / (width * height * 3);
 		assert.ok(far <= (width * height) / 2000 && mean <= 0.5, `${path}: ${far} pixels differ from ${from}, and the mean is ${mean.toFixed(2)} of 255 apart. Run mise run mark-generate`);
+	}
+});
+
+// A bridge between leaves can leave the counter count unchanged. Count
+// separate ink shapes too, treating a diagonal contact as a join.
+function inkShapes({ data, width, height }) {
+	function visit(x, y) {
+		if (x < 0 || x >= width || y < 0 || y >= height) return 0;
+		const alpha = 4 * (y * width + x) + 3;
+		if (data[alpha] < 128) return 0;
+		data[alpha] = 0;
+		for (let dy = -1; dy <= 1; dy++) {
+			for (let dx = -1; dx <= 1; dx++) visit(x + dx, y + dy);
+		}
+		return 1;
+	}
+	let parts = 0;
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) parts += visit(x, y);
+	}
+	return parts;
+}
+
+test('Cuttings keeps its leaves and stem distinct at icon sizes', () => {
+	const sizes = { favicon: [16, 20], 'logo-mark-small': [16, 20], 'logo-mark': [24, 32] };
+	for (const [name, expected] of [['yidam', 2], ['tonpa', 3]]) {
+		for (const [icon, widths] of Object.entries(sizes)) {
+			const path = join(ROOT, name, 'assets', icon + '.svg');
+			for (const width of widths) {
+				const png = execFileSync('rsvg-convert', ['-w', String(width), path]);
+				assert.equal(inkShapes(decode(png)), expected, `${name} ${icon} at ${width}px`);
+			}
+		}
 	}
 });
 

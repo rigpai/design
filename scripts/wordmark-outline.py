@@ -7,8 +7,8 @@ an isolated document that cannot reach the host page's webfonts, so the old
 `<text font-family="Cormorant Garamond">` wordmark rendered in whatever serif the reader
 happened to have — which on the machine that first measured it was not Cormorant.
 
-So the font is a build-time input exactly once, here, and its output is committed into
-`scripts/mark-generate.mjs` as `WORDMARK_PATH`.
+Use this for font-based artwork such as the parent signature. The Cuttings wordmarks are
+drawn directly in `scripts/mark-generate.mjs`.
 
     $ python3 scripts/wordmark-outline.py ~/fonts/Spectral-Regular.ttf yidam 100 0.04
 

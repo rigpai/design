@@ -1,4 +1,4 @@
-// Builds the two bundles into dist/: `rigpai`, the parent alone, and one per tool, which is the
+// Builds the bundles into dist/: `rigpai`, the parent alone, and one per tool, which is the
 // parent and the tool's layer combined. A tool is any folder with a layer.json.
 //
 // usage: node scripts/build.mjs [out-dir]
