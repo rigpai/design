@@ -113,6 +113,9 @@ checks compare the bundle with them.
 3. Copy the new token files into `test/reference/tokens/`, and update `test/reference/SHA256SUMS` and
    `test/reference/COMMIT`. The checks fail until both sides agree.
 
+**When yidam switches**, one of its tests needs a one-word change. `editors/web/test/hydration.mjs` looks for the text
+`shadow-focus-gold` to prove that the shared `Input` was bundled. `Input` now reads `--shadow-focus`, which has the same value.
+
 ### The claude.ai artifact
 
 yidam's [Design System artifact](https://claude.ai/artifact/HnyAyhDWgAFRTeVx6f2CPr) covers yidam only. Keep generating it from
