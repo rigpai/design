@@ -1,0 +1,23 @@
+---
+name: rigpai-design
+description: Use this skill to design interfaces and assets for RigpAI or for yidam, one of its tools, in production code or in throwaway prototypes and mocks. It covers both brands' colours, type, fonts, logos and components, and how to pick between them.
+user-invocable: true
+---
+
+First decide which brand the work is for. Ask if it is not clear.
+
+- **yidam**, and the repositories made from it: read `yidam/readme.md`. It covers the voice, colours, themes, type and logo.
+- **RigpAI itself**, or a tool with no layer of its own: use the parent in `rigpai/`. Its values are temporary until a brand
+  direction is chosen, so say that in what you make, and do not invent a logo.
+
+yidam keeps its own name and logo. RigpAI appears beside it only as a quiet line of text: "yidam, a RigpAI tool".
+
+Run `mise run build`, then work from `dist/rigpai/design/` or `dist/yidam/design/`:
+
+- Load `tokens.css`. Use roles such as `--surface-base`, `--text-primary` and `--action-bg`, never a palette colour.
+- Import components from `index.js`. Each has a usage note beside it, in `components/<group>/<Name>.prompt.md`.
+- Set `data-theme="dark"` or `"light"` on `<html>` to force a mode. yidam also has `tara`, `kal` and `manny`.
+- `--danger-*` marks only an action that cannot be undone.
+
+For a mock or a prototype, copy the files you need and make a static HTML page for the user to open. For production code,
+follow the rules in `AGENTS.md`. If the user gives no other guidance, ask what they want to build, then design it with them.

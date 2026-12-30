@@ -1,0 +1,30 @@
+{
+  "about": "Pairs of yidam colours below 4.5:1. All of them were there before the split, and fixing one changes how yidam looks. See README.md.",
+  "pairs": [
+    {"mode": "light", "text": "danger-fg", "ground": "danger-bg-hover", "ratio": 3.62},
+    {"mode": "light", "text": "text-tertiary", "ground": "surface-base", "ratio": 3.08},
+    {"mode": "light", "text": "text-tertiary", "ground": "surface-overlay", "ratio": 2.92},
+    {"mode": "light", "text": "text-tertiary", "ground": "surface-raised", "ratio": 3.27},
+    {"mode": "sid", "text": "danger-fg", "ground": "danger-bg-hover", "ratio": 3.62},
+    {"mode": "sid", "text": "text-tertiary", "ground": "surface-base", "ratio": 3.08},
+    {"mode": "sid", "text": "text-tertiary", "ground": "surface-overlay", "ratio": 2.92},
+    {"mode": "sid", "text": "text-tertiary", "ground": "surface-raised", "ratio": 3.27},
+    {"mode": "tara", "text": "action-fg", "ground": "action-bg", "ratio": 4.06},
+    {"mode": "tara", "text": "action-fg", "ground": "action-bg-hover", "ratio": 2.92},
+    {"mode": "tara", "text": "danger-fg", "ground": "danger-bg-hover", "ratio": 3.62},
+    {"mode": "tara", "text": "text-tertiary", "ground": "surface-base", "ratio": 3.08},
+    {"mode": "tara", "text": "text-tertiary", "ground": "surface-overlay", "ratio": 2.92},
+    {"mode": "tara", "text": "text-tertiary", "ground": "surface-raised", "ratio": 3.27},
+    {"mode": "kal", "text": "danger-fg", "ground": "danger-bg-hover", "ratio": 3.62},
+    {"mode": "kal", "text": "danger-text", "ground": "surface-overlay", "ratio": 4.46},
+    {"mode": "kal", "text": "text-tertiary", "ground": "surface-base", "ratio": 2.99},
+    {"mode": "kal", "text": "text-tertiary", "ground": "surface-overlay", "ratio": 2.73},
+    {"mode": "kal", "text": "text-tertiary", "ground": "surface-raised", "ratio": 3.27},
+    {"mode": "manny", "text": "action-fg", "ground": "action-bg", "ratio": 4.06},
+    {"mode": "manny", "text": "action-fg", "ground": "action-bg-active", "ratio": 2.77},
+    {"mode": "manny", "text": "danger-fg", "ground": "danger-bg-hover", "ratio": 3.62},
+    {"mode": "manny", "text": "text-tertiary", "ground": "surface-base", "ratio": 3.08},
+    {"mode": "manny", "text": "text-tertiary", "ground": "surface-overlay", "ratio": 2.92},
+    {"mode": "manny", "text": "text-tertiary", "ground": "surface-raised", "ratio": 3.27}
+  ]
+}

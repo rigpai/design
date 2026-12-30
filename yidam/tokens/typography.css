@@ -1,0 +1,18 @@
+/* ─────────────────────────────────────────────────────────────────
+   yidam · Typography
+   Four families; each carries meaning. The size scale, line heights,
+   weights and letter spacing come from the parent.
+   ───────────────────────────────────────────────────────────────── */
+
+:root {
+
+  /* ── Font families ──────────────────────────────────────────────── */
+  /* Display: Cormorant Garamond — scholarly, contemplative headings   */
+  --font-display: 'Cormorant Garamond', 'Georgia', serif;
+  /* Serif: Spectral — flowing, readable body prose                    */
+  --font-serif:   'Spectral', 'Georgia', serif;
+  /* UI: DM Sans — clean, neutral UI labels and controls               */
+  --font-ui:      'DM Sans', system-ui, -apple-system, sans-serif;
+  /* Mono: IBM Plex Mono — node paths, refs, code, commit hashes       */
+  --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
+}

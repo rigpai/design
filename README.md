@@ -1,3 +1,165 @@
 # design
 
-The home of the RigpAI brand and design system, and of the design layers of its tools. The first version is on its way.
+The home of the RigpAI brand and design system. RigpAI (say "rig-pie") makes tools for people and agents who work together.
+[yidam](https://github.com/goedelsoup/yidam) is one of them, and its design lives here too, as a layer on top of the parent.
+
+> **First version.** The parent has plain, temporary values until a brand direction is chosen. yidam's layer is complete,
+> and looks exactly as it did before.
+
+The name is written **RigpAI** in text. Names in code, folders and addresses are lower case: `rigpai`.
+
+## How the layers work
+
+| Folder | What it holds |
+| --- | --- |
+| [`rigpai/`](rigpai) | The parent: the role names and their default values, spacing, radii, motion, the type scale, and general components |
+| [`yidam/`](yidam) | What yidam changes and adds: its colours, fonts, accent themes, extra roles, extra components, logo and guidelines |
+
+- **The parent defines the roles**, such as `--surface-base`, `--text-primary` and `--action-bg`. They are in
+  [`rigpai/tokens/semantic.css`](rigpai/tokens/semantic.css), and each has a light and a dark value.
+- **A tool may** give a role its own value, and add roles and components.
+- **A tool may not** rename a role, remove one, or change what it means. `--danger-*` always marks an action that cannot be
+  undone.
+- **General components use only parent roles**, so they work under any tool.
+- **The parent never refers to a tool.** A check looks for tool names and the words listed in each tool's `layer.json`.
+
+A build combines the parent and a layer:
+
+- **Tokens** are combined one declaration at a time. A value the tool sets replaces the parent's, and the rest is inherited.
+- **Any other file** in the layer replaces the parent's file with the same path. That is how yidam has its own `Badge` and `Tag`.
+- **Files listed in `replaces`**, in `layer.json`, are taken whole from the tool. yidam uses its own palette and fonts, so the
+  parent's never reach it.
+
+In yidam, `--rigpa-*` is a blue that means settled understanding. It is not the RigpAI brand colour. Brand colours are named
+`--brand-*`, and a check refuses a parent token that starts with `--rigpa`.
+
+## Add a tool
+
+1. Make a folder with the tool's name, and a `layer.json` in it:
+
+   ```json
+   {
+     "name": "example",
+     "title": "Example",
+     "replaces": [],
+     "vocabulary": []
+   }
+   ```
+
+   `vocabulary` lists the tool's own words, which the parent may not use. List `tokens/colors.css` or `tokens/fonts.css` in
+   `replaces` only if the tool has a whole palette or set of fonts of its own.
+2. Add its values, in files with the parent's names. To change one role, `tokens/semantic.css` needs only that role, in
+   `:root` and in both dark blocks.
+3. Put its logo in `assets/`, and add the files to `scripts/mark-generate.mjs`.
+4. Run `mise run check`. The checks and the build find the folder by its `layer.json`.
+
+## Work on it
+
+You need [mise](https://mise.jdx.dev) and `rsvg-convert` (macOS: `brew install librsvg`).
+
+| Command | What it does |
+| --- | --- |
+| `mise run check` | Runs every check |
+| `mise run build` | Builds the bundles into `dist/` |
+| `mise run sample` | Renders one page under each bundle, into `dist/sample/` |
+| `mise run mark-generate` | Regenerates every logo file |
+| `mise run release` | Packs the bundles and checksums into `dist/release/`, and publishes nothing |
+
+## Use a release
+
+Each release has two archives and a `SHA256SUMS` file:
+
+- **`rigpai-v….tar.gz`**: the parent alone.
+- **`yidam-v….tar.gz`**: the parent and yidam's layer, combined into the layout of `yidam/design`. Its consumers need no
+  path changes.
+
+In each archive:
+
+| Path | What it is |
+| --- | --- |
+| `design/` | The system. Load `tokens.css`, and import components from `index.js`. React comes from the consumer |
+| `design/tokens.json` | Every token's final value in every mode, for a consumer that cannot read CSS |
+| `icons/` | yidam only: its docs, favicon and VS Code icons, which live outside `yidam/design` |
+| `SHA256SUMS` | A checksum for each file, so that a consumer can notice a hand edit to its copy |
+
+Commit a copy. Do not use a git submodule, and do not download anything during a build. Nothing is on npm yet.
+
+## Make a release
+
+Versions follow [semantic versioning](https://semver.org). Removing or renaming a role, a component or a prop is a breaking
+change. So is changing what a role means.
+
+1. Set `version` in `package.json`, run `npm install --package-lock-only`, and merge that.
+2. On `main`, run `mise run check` and `mise run release`.
+3. After the owner agrees, publish it with your version:
+
+   ```sh
+   gh release create v0.1.0 dist/release/* --title v0.1.0 --generate-notes
+   ```
+
+The same sources always give the same archives, on any computer with the pinned Node.
+
+## yidam: what came over, and staying in step
+
+yidam's layer was copied from [`goedelsoup/yidam`](https://github.com/goedelsoup/yidam) at commit
+[`a93bf60b2be801787ae15467aed9ad3de1f2182e`](https://github.com/goedelsoup/yidam/tree/a93bf60b2be801787ae15467aed9ad3de1f2182e/yidam/design).
+The older history is there. `test/reference/` holds that commit's token files and a checksum of every design file, and the
+checks compare the bundle with them.
+
+**Until yidam uses this bundle, `yidam/design` in yidam is still the live source.** To keep the two in step:
+
+1. Make a yidam design change there first, as before.
+2. Copy the same change into `yidam/` here, or into `rigpai/` if it belongs to every tool.
+3. Copy the new token files into `test/reference/tokens/`, and update `test/reference/SHA256SUMS` and
+   `test/reference/COMMIT`. The checks fail until both sides agree.
+
+### The claude.ai artifact
+
+yidam's [Design System artifact](https://claude.ai/artifact/HnyAyhDWgAFRTeVx6f2CPr) covers yidam only. Keep generating it from
+yidam until yidam uses the bundle. After that:
+
+1. Save `project/design-system.json` from the artifact, for example as `/tmp/live-index.json`. It holds the logo records,
+   which nothing here can make again.
+2. From a clean `main`, run `mise run design-sync /tmp/ds --index /tmp/live-index.json`. It fails if a preview does not render.
+3. After the owner agrees, publish `/tmp/ds/project` with the claude.ai artifact tools, `project/design-system.json` last.
+
+## Unfinished
+
+**The brand**
+
+- The parent's colours and fonts are temporary. It has no logo and no guidelines yet.
+- A website, social images, slides and templates come later.
+
+**The split, and what may move**
+
+- `Badge` and `Tag` exist twice. yidam's have variants named after its own colours and claims. A neutral set of tones in the
+  parent could replace most of them.
+- `Avatar`, `Toast` and the form controls now read neutral roles: `--avatar-*`, `--notice-*` and `--shadow-focus`. yidam sets
+  each to the value it had before.
+- `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.
+- `CoverageBar` and `StatusMeter` are general in code, but their wording is about software tests.
+- `Dialog` spells the colour of its dimming layer. No role names it.
+- yidam's `readme.md` describes the whole system. Parts of it, such as spacing and motion, belong in the parent's guidelines.
+- The specimen cards in `yidam/guidelines/` stay with yidam, including those that show inherited values.
+
+**Problems in yidam's design, kept as they were**
+
+- 25 pairs of text and ground are below 4.5:1, in the light themes only. `--text-tertiary` is about 3:1 on every surface. The
+  others are `--danger-fg` on hover, the button text in `tara` and `manny`, and `--danger-text` on one surface in `kal`. They
+  are listed in [`yidam/contrast-exceptions.json`](yidam/contrast-exceptions.json), and the check fails on any other.
+- The readme loads Lucide icons from a CDN at `@latest`. That is an example in the text; no bundle loads it.
+- The readme's component table and file list leave out `Sparkline`.
+- The readme says the system was built with no codebase, which may be out of date.
+- A comment in `colors.css` says the claim colours are the only dark tokens. There is now a full dark set.
+- `--border-accent` and `--border-focus` are set in two files, `borders.css` and `semantic.css`.
+- The artifact provides React 18, and yidam's web editor uses React 19.
+
+**Tools**
+
+- `rsvg-convert` comes from the system, not from mise, so its version is not pinned.
+- `icon.png` is checked against its recorded checksum. CI does not draw it again, because another version could give other bytes.
+
+## License
+
+[MIT](LICENSE). Each font family has its own license, the SIL Open Font License 1.1, beside its files in
+[`yidam/tokens/fonts/`](yidam/tokens/fonts).

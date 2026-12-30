@@ -1,0 +1,23 @@
+# Runs every check. It can read the repository and nothing else, and it holds no credentials.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    # The ruleset in rigpai/infrastructure requires this job by name.
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      # The logo checks measure real renders.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends librsvg2-bin
+      - run: mise run check
+      - run: mise run release

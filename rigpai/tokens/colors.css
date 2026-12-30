@@ -1,0 +1,59 @@
+/* ─────────────────────────────────────────────────────────────────
+   Palette
+   TEMPORARY: plain neutral values, until the brand direction is chosen.
+   Raw colours. Use the roles in semantic.css for all UI work.
+   A tool with a palette of its own replaces this file.
+   ───────────────────────────────────────────────────────────────── */
+
+:root {
+
+  /* ── Neutral ── the ground of all surfaces ──────────────────────── */
+  --neutral-950: #0e0e10;
+  --neutral-900: #18181b;
+  --neutral-800: #29292e;
+  --neutral-700: #3f3f46;
+  --neutral-600: #52525b;
+  --neutral-500: #64646d;
+  --neutral-400: #85858e;
+  --neutral-300: #bdbdc3;
+  --neutral-200: #d9d9dd;
+  --neutral-100: #ececee;
+  --neutral-50:  #f6f6f7;
+  --neutral-0:   #ffffff;
+
+  /* ── Brand ── the primary accent; grey for now ──────────────────── */
+  --brand-950: #131316;
+  --brand-800: #29292e;
+  --brand-700: #333339;
+  --brand-600: #46464d;
+  --brand-500: #5b5b64;
+  --brand-400: #8a8a94;
+  --brand-300: #b4b4bc;
+  --brand-200: #d2d2d8;
+  --brand-100: #e6e6ea;
+  --brand-50:  #f0f0f3;
+
+  /* ── Red ── an action that cannot be undone, and a failed run ───── */
+  --red-950: #2a0f0c;
+  --red-800: #6f1710;
+  --red-700: #8f1c13;
+  --red-600: #b42318;
+  --red-500: #c93a2c;
+  --red-300: #f0a59b;
+  --red-200: #f3bcb5;
+  --red-50:  #fcecea;
+
+  /* ── Green ── a passed run ──────────────────────────────────────── */
+  --green-950: #12251a;
+  --green-800: #1d5130;
+  --green-500: #2f8a4f;
+  --green-200: #a9d6b5;
+  --green-50:  #e9f5ec;
+
+  /* ── Amber ── a skipped run, and a warning ──────────────────────── */
+  --amber-950: #2a1e08;
+  --amber-800: #6b4300;
+  --amber-500: #b97a00;
+  --amber-200: #ecd098;
+  --amber-50:  #fdf3e1;
+}
