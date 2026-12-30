@@ -124,24 +124,19 @@ yidam's layer was copied from [`goedelsoup/yidam`](https://github.com/goedelsoup
 The older history is there. `test/reference/` holds that commit's token files and a checksum of every design file, and the
 checks compare the bundle with them.
 
-**Until yidam uses this bundle, `yidam/design` in yidam is still the live source.** To keep the two in step:
+**yidam uses this bundle.** Since `goedelsoup/yidam#3295`, `yidam/design` in yidam is a copy of a release, and a check
+there fails on a hand edit. So a change to yidam's design starts here:
 
-1. Make a yidam design change there first, as before.
-2. Copy the same change into `yidam/` here, or into `rigpai/` if it belongs to every tool.
-
-   The layer here already has what the parent has added since the copy: the roles `--tone-1-*`, `--tone-2-*` and
-   `--surface-scrim`, and the variants `tone-1` and `tone-2` on `Badge` and `Tag`. They add to yidam and change nothing
-   in it. Keep them when you copy a change over.
-3. Copy the new token files into `test/reference/tokens/`, and update `test/reference/SHA256SUMS` and
-   `test/reference/COMMIT`. The checks fail until both sides agree.
-
-**When yidam switches**, one of its tests needs a one-word change. `editors/web/test/hydration.mjs` looks for the text
-`shadow-focus-gold` to prove that the shared `Input` was bundled. `Input` now reads `--shadow-focus`, which has the same value.
+1. Change `yidam/` here, or `rigpai/` if the change belongs to every tool.
+2. If the change is meant to alter how yidam looks, copy the new token files into `test/reference/tokens/`. The checks
+   compare yidam's bundle with them, and fail until both sides agree.
+3. Make a release, as above.
+4. In yidam, run `mise run design-update <version>`, and commit the result.
 
 ### The claude.ai artifact
 
-yidam's [Design System artifact](https://claude.ai/artifact/HnyAyhDWgAFRTeVx6f2CPr) covers yidam only. Keep generating it from
-yidam until yidam uses the bundle. After that:
+yidam's [Design System artifact](https://claude.ai/artifact/HnyAyhDWgAFRTeVx6f2CPr) covers yidam only. It is made from here,
+because yidam no longer has the script that made it:
 
 1. Save `project/design-system.json` from the artifact, for example as `/tmp/live-index.json`. It holds the logo records,
    which nothing here can make again.
