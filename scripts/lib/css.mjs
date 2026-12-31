@@ -36,12 +36,14 @@ export const declarations = (body) =>
 /** Relative imports, in order. */
 export const imports = (css) => [...blank(css).matchAll(/@import\s+(["'])(\.\/[^"']+)\1/g)].map((m) => m[2]);
 
-/** Every rule a stylesheet loads, imports followed, in the order the browser applies them. */
+/** Every token rule a stylesheet loads, imports followed, in the order the browser applies them. */
 export function load(read, entry) {
 	const css = read(entry);
 	const own = rules(css)
 		.filter((r) => r.selector !== '@font-face')
-		.map((r) => ({ ...r, file: entry, declarations: declarations(css.slice(r.start, r.end)) }));
+		.map((r) => ({ ...r, file: entry, declarations: declarations(css.slice(r.start, r.end)) }))
+		// Component selectors affect rendered elements, not the exported token map.
+		.filter((r) => r.declarations.some(([name]) => name.startsWith('--')) || r.selector.startsWith('[data-theme='));
 	return [...imports(css).flatMap((i) => load(read, i.replace('./', ''))), ...own];
 }
 

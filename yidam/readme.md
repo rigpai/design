@@ -115,6 +115,7 @@ and [motion](guidelines/motion.card.html). Use the duration tokens so reduced mo
 - Use `--surface-base` for the page, `--surface-raised` for cards and `--surface-overlay` for recessed areas.
 - A default `Card` uses `--radius-xl` (8 px), `--shadow-xs` and a 1 px `--border-ui` border.
   Interactive cards switch to `--border-strong` on hover.
+- Hover, press and tooltip visibility work in static HTML through `tokens.css`. React callbacks still need JavaScript.
 - Primary buttons use `--action-bg`, `--action-bg-hover` and `--action-bg-active`.
   Ghost and subtle buttons share the ghost hover and active backgrounds.
 - Reserve `--danger-*` for irreversible actions. Use `--field-error-text` for validation errors.
@@ -157,7 +158,7 @@ Give an icon-only control an accessible name.
 
 ```text
 index.js                ← the entry point importers use — every component, re-exported
-styles.css              ← global entry point (imports only)
+styles.css              ← shared token imports and component interaction styles
 tokens.css              ← the token bundle a consumer imports; its @import order is the load order
 tokens.json             ← resolved token values by theme, generated from CSS
 tokens/                 ← design tokens

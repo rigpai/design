@@ -116,7 +116,8 @@ Run `mise install` with [mise](https://mise.jdx.dev) to install the pinned versi
 
 | Command | What it does |
 | --- | --- |
-| `mise run check` | Runs every check |
+| `mise run check` | Installs dependencies and runs the checks that need no browser |
+| `mise run check-browser` | After `check`, tests static HTML in installed Chrome with JavaScript disabled |
 | `mise run build` | Builds the bundles into `dist/` |
 | `mise run sample` | Renders one page under each bundle, into `dist/sample/` |
 | `mise run mark-generate` | Regenerates every logo file |
@@ -139,6 +140,11 @@ In each archive:
 | `design/tokens.json` | Every token's final value in every mode, for a consumer that cannot read CSS |
 | `icons/` | yidam only: its docs, favicon and VS Code icons, which live outside `yidam/design` |
 | `SHA256SUMS` | A checksum for each file, so that a consumer can notice a hand edit to its copy |
+
+For static pages, render the components to HTML and load `design/tokens.css`. It imports `styles.css`,
+which handles hover and press colours and shows tooltips on hover or keyboard focus. Keep the
+`data-ds-*` attributes when processing the HTML. Links and form submissions work natively.
+React callbacks such as `onClick` and `onRemove` still need JavaScript.
 
 Commit a copy. Do not use a git submodule, and do not download anything during a build. Nothing is on npm yet.
 
@@ -222,8 +228,6 @@ because yidam no longer has the script that made it:
 
 - CI redraws the PNGs, including the rounded VS Code tile, and compares the pixels with the committed images.
   The check allows slight differences at edges between renderer versions.
-- Every component tracks hover and press in React state. On a page rendered to HTML with no JavaScript, a `Button` keeps
-  its resting colours. Changing that needs a stylesheet for components, which the system does not have.
 
 ## License
 
