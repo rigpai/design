@@ -3,9 +3,10 @@ lockfile = true
 
 [tools]
 node = "24.24.0"
+"conda:librsvg" = "2.62.4"
 
 [tasks.check]
-description = "Run every check. Needs rsvg-convert (macOS: brew install librsvg)."
+description = "Run every check."
 run = "npm ci --silent && node --test 'test/*.test.mjs'"
 
 [tasks.build]
@@ -21,7 +22,7 @@ description = "Pack the bundles and their checksums into dist/release/. Publishe
 run = "node scripts/release.mjs"
 
 [tasks.mark-generate]
-description = "Regenerate every logo file. Needs rsvg-convert."
+description = "Regenerate every logo file."
 run = [
   "node scripts/mark-generate.mjs",
   "node scripts/mark-generate.mjs --draw",

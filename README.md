@@ -112,7 +112,7 @@ In yidam, `--rigpa-*` is a blue that means settled understanding. It is not the 
 
 ## Work on it
 
-You need [mise](https://mise.jdx.dev) and `rsvg-convert` (macOS: `brew install librsvg`).
+Run `mise install` with [mise](https://mise.jdx.dev) to install the pinned versions of Node.js and librsvg, which provides `rsvg-convert`.
 
 | Command | What it does |
 | --- | --- |
@@ -193,8 +193,6 @@ because yidam no longer has the script that made it:
 **The brand**
 
 - Slides and templates come later.
-- On the brand page, the box that shows the logo on a light ground is dark when the reader's system is dark.
-  `data-theme="light"` works only on `<html>`, because no block sets the light values again for a part of a page.
 - The app icon and the social image are in the light colours only. The social image is the logo alone, with no line of
   text.
 - No trademark register has been searched for the logo.
@@ -231,7 +229,6 @@ because yidam no longer has the script that made it:
 
 **Tools**
 
-- `rsvg-convert` comes from the system, not from mise, so its version is not pinned.
 - CI redraws the PNGs, including the rounded VS Code tile, and compares the pixels with the committed images.
   The check allows slight differences at edges between renderer versions.
 - Every component tracks hover and press in React state. On a page rendered to HTML with no JavaScript, a `Button` keeps
