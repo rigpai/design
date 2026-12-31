@@ -23,6 +23,16 @@ for (const [name, dir] of Object.entries(made)) {
 		}
 	});
 
+	if (name === 'yidam') {
+		test('yidam: the component index lists every component in its group', () => {
+			const table = read(dir)('readme.md').split(/^\| Component \| Group \| Description \|$/m)[1]?.split('\n\n')[0];
+			assert.ok(table, 'missing component index');
+			const documented = [...table.matchAll(/^\| (\w+) \| (\w+) \|/gm)]
+				.map(([, component, group]) => `components/${group}/${component}.jsx`);
+			assert.deepEqual(documented.sort(), files);
+		});
+	}
+
 	test(`${name}: every component has its props and a usage note`, () => {
 		for (const f of files) {
 			const stem = f.replace('.jsx', '');

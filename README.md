@@ -210,19 +210,12 @@ because yidam no longer has the script that made it:
 - `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.
 - `CoverageBar` and `StatusMeter` are general in code, but their wording is about software tests.
 - yidam sets its own corner radii now, because the parent's are rounder.
-- yidam's `readme.md` still describes the whole system. The parent's system page now covers spacing, motion and the type
-  scale, so those parts are said twice.
 - The specimen cards in `yidam/guidelines/` stay with yidam, including those that show inherited values. The parent's cards
   repeat four of them with its own values: spacing, borders, shadows and motion.
 - yidam's neutral step 500 is the one value of that scale that the parent did not take. The parent's is `#766c5f`.
 
-**Problems in yidam's design, kept as they were**
+**yidam compatibility**
 
-- The readme loads Lucide icons from a CDN at `@latest`. That is an example in the text; no bundle loads it.
-- The readme's component table and file list leave out `Sparkline`.
-- The readme says the system was built with no codebase, which may be out of date.
-- A comment in `colors.css` says the claim colours are the only dark tokens. There is now a full dark set.
-- `--border-accent` and `--border-focus` are set in two files, `borders.css` and `semantic.css`.
 - The artifact provides React 18, and yidam's web editor uses React 19.
 
 **Tools**
