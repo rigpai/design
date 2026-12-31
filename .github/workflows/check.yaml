@@ -17,7 +17,5 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
-      # The logo checks measure real renders.
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends librsvg2-bin
       - run: mise run check
       - run: mise run release

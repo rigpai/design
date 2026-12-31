@@ -13,6 +13,23 @@ const light = compute(parent, { themes: ['light'] });
 const parentRoles = [...declared(parent, LIGHT).keys()].filter((n) => !read(made[PARENT])('tokens/colors.css').includes(`${n}:`));
 const colourRoles = parentRoles.filter((n) => isColour(light.get(n)));
 
+test('brand previews keep their light and dark surfaces under either system preference', () => {
+	const page = read(made[PARENT])('guidelines/brand.html');
+	const theme = (tag) => tag.match(/data-theme="([^"]+)"/)?.[1];
+	const root = theme(page.match(/<html[^>]*>/)[0]);
+	const proofs = page.match(/<div class="ground proof"[^>]*>/g);
+	assert.deepEqual(proofs.map(theme), ['light', 'dark']);
+	for (const proof of proofs) {
+		const expected = compute(parent, { themes: [theme(proof)] });
+		for (const dark of [false, true]) {
+			const actual = compute(parent, { dark, themes: [root, theme(proof)] });
+			for (const role of ['--surface-raised', '--surface-base']) {
+				assert.equal(actual.get(role), expected.get(role), `${theme(proof)} preview, dark preference ${dark}, ${role}`);
+			}
+		}
+	}
+});
+
 test('yidam: every token has the same final value as at the recorded commit', () => {
 	const before = ['colors', 'typography', 'spacing', 'borders', 'shadows', 'motion', 'semantic'].flatMap((f) =>
 		loadTokens(join(ROOT, 'test/reference/tokens'), `${f}.css`),
