@@ -238,6 +238,7 @@ ${[...md].filter(([k]) => k.startsWith('transition-')).map(([k, v]) => `  --${k}
   :root { ${[...md].filter(([k]) => k.startsWith('duration-')).map(([k]) => `--${k}: 0ms;`).join(' ')} }
 }
 body { font-family: var(--font-ui); color: var(--text-primary); background: var(--surface-base); }
+${read('styles.css').replace(/^@import .*$/gm, '').trim()}
 `);
 write('components/index.d.ts', comps.map((c) => `// ── ${c.name} (${c.group}) ──\n` + read(`components/${c.group}/${c.name}.d.ts`).trim()).join('\n\n') + '\n');
 
