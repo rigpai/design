@@ -62,7 +62,7 @@ function tokensJson(dir, name, version) {
 // The parent's own brand. A tool has its own logo and guidelines, and fonts too if it replaces them.
 const parentOnly = (tool) => ['assets', 'guidelines', ...(tool?.replaces?.includes('tokens/fonts.css') ? ['tokens/fonts'] : [])];
 
-const LAYER_ONLY = ['layer.json', 'icons', 'contrast-exceptions.json'];
+const LAYER_ONLY = ['layer.json', 'icons'];
 
 function build(root, out, tool) {
 	const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));

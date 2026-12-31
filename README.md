@@ -161,8 +161,9 @@ The same sources always give the same archives, on any computer with the pinned 
 
 yidam's layer was copied from [`goedelsoup/yidam`](https://github.com/goedelsoup/yidam) at commit
 [`a93bf60b2be801787ae15467aed9ad3de1f2182e`](https://github.com/goedelsoup/yidam/tree/a93bf60b2be801787ae15467aed9ad3de1f2182e/yidam/design).
-The older history is there. `test/reference/` holds that commit's token files and a checksum of every design file, and the
-checks compare the bundle with them. Cuttings replaces the original logo files. The only new design files
+The older history is there. `test/reference/` started with that commit's token files and checksums. It now includes
+the light-theme contrast changes and the updated button labels in the theme specimen. The contrast check requires
+at least 4.5:1 for every tested text and background pair, including hover and active button states. Cuttings replaces the original logo files. The only new design files
 besides `tokens.json` are the adaptive favicon and the two small marks.
 
 **yidam uses this bundle.** Since `goedelsoup/yidam#3295`, `yidam/design` in yidam is a copy of a release, and a check
@@ -217,9 +218,6 @@ because yidam no longer has the script that made it:
 
 **Problems in yidam's design, kept as they were**
 
-- 25 pairs of text and ground are below 4.5:1, in the light themes only. `--text-tertiary` is about 3:1 on every surface. The
-  others are `--danger-fg` on hover, the button text in `tara` and `manny`, and `--danger-text` on one surface in `kal`. They
-  are listed in [`yidam/contrast-exceptions.json`](yidam/contrast-exceptions.json), and the check fails on any other.
 - The readme loads Lucide icons from a CDN at `@latest`. That is an example in the text; no bundle loads it.
 - The readme's component table and file list leave out `Sparkline`.
 - The readme says the system was built with no codebase, which may be out of date.

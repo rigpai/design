@@ -30,7 +30,7 @@ test('brand previews keep their light and dark surfaces under either system pref
 	}
 });
 
-test('yidam: every token has the same final value as at the recorded commit', () => {
+test('yidam: every token matches the approved reference values', () => {
 	const before = ['colors', 'typography', 'spacing', 'borders', 'shadows', 'motion', 'semantic'].flatMap((f) =>
 		loadTokens(join(ROOT, 'test/reference/tokens'), `${f}.css`),
 	);
