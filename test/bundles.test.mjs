@@ -50,7 +50,7 @@ test("yidam: only tokens.json and the new Cuttings assets extend the original la
 	], 'new');
 });
 
-test('yidam: fonts and specimen cards are byte for byte what they were', () => {
+test('yidam: fonts and specimen cards match the approved checksums', () => {
 	const before = sums(read(ROOT)('test/reference/SHA256SUMS'));
 	const same = [...before].filter(([f]) => /^yidam\/design\/(guidelines|tokens\/fonts)\//.test(f));
 	assert.ok(same.length > 60);
