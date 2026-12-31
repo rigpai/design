@@ -59,6 +59,18 @@ test('yidam: every token matches the approved reference values', () => {
 for (const [name, dir] of Object.entries(made)) {
 	const own = loaded[name];
 
+	test(`${name}: each token has one source file per selector and media query`, () => {
+		const sources = new Map();
+		for (const rule of own) {
+			for (const [token] of rule.declarations) {
+				if (!token.startsWith('--')) continue;
+				const key = `${rule.key} ${token}`;
+				if (!sources.has(key)) sources.set(key, rule.file);
+				assert.equal(rule.file, sources.get(key), key);
+			}
+		}
+	});
+
 	test(`${name}: tokens.css imports files that exist, in the parent's order`, () => {
 		const list = imports(read(dir)('tokens.css'));
 		for (const file of list) assert.ok(existsSync(join(dir, file)), file);
