@@ -1,6 +1,6 @@
 {
 	"name": "@rigpai/design",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"private": true,
 	"description": "The RigpAI brand and design system, and the design layers of its tools",
 	"license": "MIT",
