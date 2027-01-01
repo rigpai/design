@@ -9,6 +9,7 @@ import { ReactNode, CSSProperties, MouseEventHandler } from 'react';
  */
 export interface ButtonProps {
   id?: string;
+  'aria-label'?: string;
   'aria-pressed'?: boolean;
   'aria-describedby'?: string;
   /** Visual variant */

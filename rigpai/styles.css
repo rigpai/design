@@ -316,3 +316,53 @@ button[data-ds-button][aria-pressed="true"]:is(:enabled, :disabled) {
   color: var(--text-primary);
   font: var(--text-base)/var(--leading-relaxed) var(--font-serif);
 }
+
+/* Let the submit button wrap rather than squeeze the search field. */
+.ds-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--row-gap);
+}
+.ds-search > :first-child { flex: 1 1 10rem; min-width: 0; }
+.ds-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.ds-results-message {
+  color: var(--text-secondary);
+  font: var(--text-sm)/var(--leading-normal) var(--font-ui);
+}
+.ds-results-message > [role="status"]:empty { position: absolute; }
+.ds-results-message > [role="alert"] { color: var(--field-error-text); }
+.ds-passages {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: var(--text-sm)/var(--leading-normal) var(--font-ui);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.ds-passages legend {
+  padding: 0 0 var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+.ds-passage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-block-start: var(--border-thin) solid var(--border-ui);
+  cursor: pointer;
+}
+.ds-passage:not(.ds-selected) { border-inline-start: var(--border-thick) solid transparent; }
+.ds-passage:not(.ds-selected):hover { background: var(--surface-overlay); }
+.ds-passage:has(:focus-visible) { outline: var(--border-thick) solid var(--border-focus); outline-offset: -2px; }
+.ds-passage input { margin: var(--space-1) 0 0; accent-color: var(--text-accent); }
+.ds-passage-body { display: grid; gap: var(--space-1-5); }
+.ds-passage-text { font: var(--text-base)/var(--leading-relaxed) var(--font-serif); white-space: pre-wrap; }
+.ds-passage-source { font-size: var(--text-xs); color: var(--text-secondary); }

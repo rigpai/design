@@ -81,8 +81,33 @@ export const Page = () => (
 )`;
 
 const CORPUS = `
-import React from 'react';
-import { BranchRef, Button, ClaimMarker, EvidenceQuote, EvidenceSource, FactList, StandingMarker, Input, NodeCard, PhaseTag, Select } from './index.js';
+import React, { useState, useSyncExternalStore } from 'react';
+import { BranchRef, Button, ClaimMarker, EvidenceQuote, EvidenceSource, FactList, StandingMarker, SearchField, SearchResults, Input, NodeCard, PhaseTag, Select } from './index.js';
+const nodes = [
+  { path: 'observations/north-bank.md', title: 'North bank gauge',
+    excerpt: 'The water rose twice in May. Eight days separated the two peaks.',
+    markers: ['verified'], outgoing: 3, incoming: 7, lineCount: 28, lastModified: '2 days ago' },
+  { path: 'questions/second-peak.md', title: 'What caused the second peak?', isOpenQuestion: true,
+    excerpt: 'A tributary upstream may have carried runoff from the eastern slopes.',
+    markers: ['inference', 'open'], outgoing: 2, incoming: 1, lineCount: 14, lastModified: 'Yesterday' },
+];
+const subscribe = () => () => {};
+function RelatedNodes() {
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const [filter, setFilter] = useState('');
+  const term = filter.trim().toLowerCase();
+  const rows = nodes.filter(node => [node.title, node.path, node.excerpt].some(text => text.toLowerCase().includes(term)));
+  return <>
+    {ready && <SearchField size="sm" label="Filter related nodes" hideLabel placeholder="Filter by title, path or text"
+      value={filter} onChange={setFilter} />}
+    <SearchResults state={rows.length ? 'ready' : 'empty'}
+      message={rows.length ? rows.length + ' of ' + nodes.length + ' nodes' : 'No matching nodes.'}>
+      <div className="ds-grid" style={{gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))'}}>
+        {rows.map(node => <NodeCard key={node.path} {...node} />)}
+      </div>
+    </SearchResults>
+  </>;
+}
 export const Page = () => (
   <div className="ds-page">
     <header className="ds-masthead">
@@ -101,13 +126,7 @@ export const Page = () => (
       </section>
       <section className="ds-stack">
         <div className="ds-row"><h2 className="ds-heading">Related nodes</h2><PhaseTag phase="Synthesis" /></div>
-        <div className="ds-grid" style={{gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))'}}>
-          <NodeCard path="observations/north-bank.md" title="North bank gauge" excerpt="The water rose twice in May. Eight days separated the two peaks."
-            markers={['verified']} outgoing={3} incoming={7} lineCount={28} lastModified="2 days ago" />
-          <NodeCard path="questions/second-peak.md" title="What caused the second peak?" isOpenQuestion
-            excerpt="A tributary upstream may have carried runoff from the eastern slopes."
-            markers={['inference', 'open']} outgoing={2} incoming={1} lineCount={14} lastModified="Yesterday" />
-        </div>
+        <RelatedNodes />
       </section>
       <section className="ds-stack">
         <h2 className="ds-heading">Evidence from the north bank</h2>
@@ -168,12 +187,16 @@ export function writeSamples(made: ReturnType<typeof buildAll>, out: string) {
 		'../rigpai/design/tokens.css',
 	));
 	indexSample(made.tonpa!, out, (dir, page) => render(dir, page, true));
-	hydrateSample(made.tsom!, out, 'manuscript', manuscript);
-	const writing = render(made.tsom!, manuscript, true);
-	writeFileSync(join(out, 'manuscript.html'), familyPage(
-		`<div id="manuscript">${writing}</div><script defer src="./manuscript.js"></script>`, '../tsom/design/manuscript.css'));
-	const corpus = render(made.yidam!, CORPUS);
-	writeFileSync(join(out, 'corpus.html'), familyPage(corpus, '../yidam/design/tokens.css'));
+	for (const id of ['manuscript', 'cite']) {
+		const writing = manuscript(id === 'cite');
+		hydrateSample(made.tsom!, out, id, writing);
+		writeFileSync(join(out, id + '.html'), familyPage(
+			`<div id="${id}">${render(made.tsom!, writing, true)}</div><script defer src="./${id}.js"></script>`,
+			'../tsom/design/manuscript.css'));
+	}
+	hydrateSample(made.yidam!, out, 'corpus', CORPUS);
+	writeFileSync(join(out, 'corpus.html'), familyPage(
+		`<div id="corpus">${render(made.yidam!, CORPUS, true)}</div><script defer src="./corpus.js"></script>`, '../yidam/design/tokens.css'));
 	for (const name of [PARENT, 'yidam', 'tonpa', 'tsom']) {
 		const file = name === PARENT ? 'composition.html' : name + '-review.html';
 		const composition = render(made[name]!, compositionPage(name, name === PARENT ? 'RigpAI' : name));

@@ -330,6 +330,12 @@ test('tsom: the writer must accept a suggestion and can dismiss it without chang
 	await panel.getByText('Anchored passage').waitFor();
 	assert.equal(await panel.locator('blockquote').first().textContent(), quote);
 	assert.equal(await button('Accept').count(), 0);
+	await button('Find a passage').click();
+	const search = page.getByRole('searchbox');
+	await search.fill('first light');
+	await search.press('Enter');
+	await page.getByRole('radio').check();
+	assert.equal(await button('Already anchored').count(), 1);
 	await page.reload();
 	await button('Dismiss').click();
 	await panel.getByText('No anchor for this sentence.').waitFor();
@@ -362,4 +368,111 @@ test('tsom: review several anchors, a finding and an answer without accepting a 
 	}
 	await page.getByRole('button', { name: /By dawn/ }).click();
 	await panel.getByText('Suggested passage').waitFor();
+});
+
+test('search: the writer requests a search, compares exact passages and confirms a single anchor', async t => {
+	const out = join(made.tsom, '../../citing');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true });
+	t.after(() => page.close());
+	page.setDefaultTimeout(4000);
+	await page.goto(pathToFileURL(join(out, 'cite.html')).href);
+	const field = page.getByRole('searchbox');
+	const options = page.getByRole('radio');
+	const add = page.getByRole('button', { name: 'Add anchor' });
+	await field.fill('landing');
+	assert.equal(await options.count(), 0);
+	assert.ok(await add.isDisabled());
+	await field.press('Enter');
+	await page.getByText('Searching…').waitFor();
+	await options.first().waitFor();
+	assert.equal(await options.count(), 2);
+	assert.deepEqual(await page.locator('.ds-passage-text mark').allTextContents(), ['landing', 'landing']);
+	assert.ok(await add.isDisabled());
+	await options.first().focus();
+	await page.keyboard.press('Space');
+	await page.keyboard.press('ArrowDown');
+	assert.ok(await options.last().isChecked());
+	assert.equal(await page.locator('.ts-evidence blockquote').count(), 0);
+	for (const colorScheme of ['light', 'dark']) {
+		await page.emulateMedia({ colorScheme });
+		for (const width of [320, 768, 1280]) {
+			await page.setViewportSize({ width, height: 800 });
+			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+		}
+	}
+	await page.setViewportSize({ width: 320, height: 800 });
+	const target = await page.getByText('By dawn, the lower landing was under water.').boundingBox();
+	assert.ok(target.y < (await field.boundingBox()).y);
+	const quote = await page.locator('.ds-passage-text').last().textContent();
+	await add.click();
+	assert.equal(await page.locator('.ts-evidence blockquote').first().textContent(), quote);
+	assert.ok(await add.isDisabled());
+	await field.fill('absent');
+	assert.equal(await options.count(), 0);
+	await field.press('Enter');
+	await page.getByText('No matching passages.').waitFor();
+	await field.fill('river');
+	await field.press('Enter');
+	await field.fill('landing');
+	await page.waitForTimeout(700);
+	assert.equal(await options.count(), 0);
+	assert.equal(await page.locator('.ts-evidence blockquote').first().textContent(), quote);
+	await page.getByLabel('Simulate a failed search').check();
+	await field.press('Enter');
+	await page.getByRole('alert').waitFor();
+	await page.getByLabel('Simulate a failed search').uncheck();
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await options.first().waitFor();
+	assert.ok(await add.isDisabled());
+	await options.last().check();
+	assert.ok(await page.getByRole('button', { name: 'Already anchored' }).isDisabled());
+	await page.getByRole('button', { name: /Remove anchor/ }).click();
+	assert.equal(await page.locator('.ts-evidence blockquote').count(), 0);
+	assert.ok(await add.isEnabled());
+});
+
+test('yidam: filter the related nodes in place without losing the evidence', async t => {
+	const out = join(made.yidam, '../../filtering');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 800 } });
+	t.after(() => page.close());
+	page.setDefaultTimeout(3000);
+	await page.goto(pathToFileURL(join(out, 'corpus.html')).href);
+	const filter = page.getByRole('searchbox', { name: 'Filter related nodes' });
+	await filter.fill('QUESTIONS/');
+	assert.equal(await page.locator('[data-ds-card]').count(), 1);
+	await filter.fill('absent');
+	await page.getByText('No matching nodes.').waitFor();
+	await page.getByText('Evidence from the north bank').waitFor();
+	await filter.clear();
+	assert.equal(await page.locator('[data-ds-card]').count(), 2);
+	assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('tsom: return to the chosen sentence with a new anchor and keep the other sentence intact', async t => {
+	const out = join(made.tsom, '../../return-from-citation');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true });
+	t.after(() => page.close());
+	page.setDefaultTimeout(3000);
+	await page.goto(pathToFileURL(join(out, 'manuscript.html')).href);
+	await page.getByRole('button', { name: /Eight days/ }).click();
+	await page.getByText('Find a passage').click();
+	assert.equal(await page.locator('.ts-cite-target p').textContent(), 'Eight days separated the two peaks.');
+	const search = page.getByRole('searchbox');
+	await search.fill('eight days');
+	await search.press('Enter');
+	await page.getByRole('radio').check();
+	assert.equal(await page.getByRole('button', { name: 'Already anchored' }).count(), 1);
+	await search.fill('river');
+	await search.press('Enter');
+	await page.getByRole('radio').check();
+	await page.getByRole('button', { name: 'Add anchor' }).click();
+	await page.getByRole('button', { name: 'Back to sentence' }).click();
+	assert.equal(await page.locator(':focus').textContent(), 'Eight days separated the two peaks.');
+	await page.getByText('The river rose again on 20 May.').waitFor();
+	await page.getByRole('button', { name: /By dawn/ }).click();
+	await page.getByText('Suggested passage').waitFor();
+	assert.equal(await page.getByText('The river rose again on 20 May.').count(), 0);
 });

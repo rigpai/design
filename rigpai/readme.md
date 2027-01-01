@@ -92,3 +92,23 @@ headings, navigation and actions. Keep each standing beside the passage it descr
 - `EvidenceFinding` takes the supplied label, message and optional check identifier.
   `EvidenceRefusal` quotes the objection. `EvidenceAnswer` presents the writer’s own words.
   A reply carries no automatic change of standing.
+
+## Search and passage selection
+
+Use `SearchField` alone to filter rows already in memory. Pass `onSearch` when retrieval needs an
+explicit request. The application owns the query, matching, ranking, request lifecycle and writes.
+
+```jsx
+<SearchField label="Search passages" value={query} onChange={edit}
+  onSearch={search} busy={state === 'loading'} />
+<SearchResults state={state} message={message} onRetry={retry}>
+  <PassagePicker label="Choose a passage" passages={matches} match={submittedQuery}
+    selectedId={candidate?.id ?? null} onSelect={setCandidate} />
+</SearchResults>
+<Button disabled={!candidate} onClick={() => confirm(candidate)}>Add anchor</Button>
+```
+
+Keep the status region mounted. Discard stale responses and clear the candidate on every edit
+or new search. Only ready results can be picked. Use a stable ID per span, including for multiple
+spans in the same node. The optional match highlights literal words in the display. Use the original
+record returned by the picker for confirmation, preserving whitespace, attribution and standing.
