@@ -81,7 +81,7 @@ for (const [name, dir] of Object.entries(made)) {
 	test(`${name}: every token that is used is declared`, () => {
 		const known = new Set(own.flatMap((r) => r.declarations.map(([n]) => n)));
 		const missing = [];
-		for (const file of walk(dir).filter((f) => /\.(css|jsx|html)$/.test(f))) {
+		for (const file of walk(dir).filter((f) => /\.(css|jsx?|html)$/.test(f))) {
 			const text = withoutComments(read(dir)(file));
 			for (const [, n] of text.matchAll(/var\((--[\w-]+)/g)) if (!known.has(n) && !text.includes(`${n}:`)) missing.push(`${file}: ${n}`);
 		}

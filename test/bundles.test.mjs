@@ -40,13 +40,14 @@ for (const [name, dir] of Object.entries(made)) {
 	});
 }
 
-test("yidam: only tokens.json and the new Cuttings assets extend the original layout", () => {
+test("yidam: only the expected files extend the original layout", () => {
 	const before = [...sums(read(ROOT)('test/reference/SHA256SUMS')).keys()].filter((f) => f.startsWith('yidam/design/')).map((f) => f.replace('yidam/design/', ''));
 	assert.ok(before.length > 150);
 	const now = walk(made.yidam);
 	assert.deepEqual(before.filter((f) => !now.includes(f)), [], 'missing');
 	assert.deepEqual(now.filter((f) => !before.includes(f)), [
-		'assets/favicon.svg', 'assets/logo-mark-small-dark.svg', 'assets/logo-mark-small.svg', 'tokens.json',
+		'assets/favicon.svg', 'assets/logo-mark-small-dark.svg', 'assets/logo-mark-small.svg',
+		'components/core/extraLabelStyles.js', 'components/core/labelStyles.js', 'tokens.json',
 	], 'new');
 });
 
