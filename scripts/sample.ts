@@ -82,7 +82,7 @@ export const Page = () => (
 
 const CORPUS = `
 import React from 'react';
-import { BranchRef, Button, ClaimMarker, Input, NodeCard, PhaseTag, Select } from './index.js';
+import { BranchRef, Button, ClaimMarker, EvidenceQuote, EvidenceSource, FactList, StandingMarker, Input, NodeCard, PhaseTag, Select } from './index.js';
 export const Page = () => (
   <div className="ds-page">
     <header className="ds-masthead">
@@ -108,6 +108,15 @@ export const Page = () => (
             excerpt="A tributary upstream may have carried runoff from the eastern slopes."
             markers={['inference', 'open']} outgoing={2} incoming={1} lineCount={14} lastModified="Yesterday" />
         </div>
+      </section>
+      <section className="ds-stack">
+        <h2 className="ds-heading">Evidence from the north bank</h2>
+        <EvidenceQuote>Local maxima on 12 May and 20 May.</EvidenceQuote>
+        <FactList items={[
+          { label: 'Standing', value: <StandingMarker standing="verified" /> },
+          { label: 'Source', value: <EvidenceSource>Gauge register · May, p. 6</EvidenceSource> },
+          { label: 'Cause of the second peak', value: <StandingMarker standing="open" /> },
+        ]} />
       </section>
       <section className="ds-stack" style={{borderTop: '1px solid var(--border-ui)', paddingTop: 'var(--space-6)'}}>
         <div className="ds-row" style={{justifyContent: 'space-between'}}>

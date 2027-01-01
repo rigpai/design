@@ -338,3 +338,28 @@ test('tsom: the writer must accept a suggestion and can dismiss it without chang
 	await button(/By dawn/).click();
 	await panel.getByText('No anchor for this sentence.').waitFor();
 });
+
+test('tsom: review several anchors, a finding and an answer without accepting a suggestion', async t => {
+	const out = join(made.tsom, '../../evidence');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true });
+	t.after(() => page.close());
+	await page.goto(pathToFileURL(join(out, 'manuscript.html')).href);
+	const panel = page.getByRole('complementary', { name: 'Evidence' });
+	await page.getByRole('button', { name: /Eight days/ }).click();
+	assert.deepEqual(await panel.locator('[data-standing]').allTextContents(), ['verified', 'inference']);
+	assert.equal(await panel.getByRole('button', { name: 'Accept' }).count(), 0);
+	assert.equal(await panel.locator('.ds-finding').count(), 1);
+	assert.equal(await panel.locator('.ds-refusal blockquote').count(), 1);
+	assert.equal(await panel.locator('.ds-answer').count(), 1);
+	for (const colorScheme of ['light', 'dark']) {
+		await page.emulateMedia({ colorScheme });
+		for (const width of [320, 768, 1056, 1280]) {
+			await page.setViewportSize({ width, height: 820 });
+			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+			assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+		}
+	}
+	await page.getByRole('button', { name: /By dawn/ }).click();
+	await panel.getByText('Suggested passage').waitFor();
+});

@@ -1,7 +1,10 @@
 // Fictional evidence for the design preview. No files, services or model calls.
 export const manuscript = `
 import React, { useState } from 'react';
-import { EvidencePanel } from './index.js';
+import {
+  EvidencePanel, EvidenceQuote, EvidenceSource, EvidenceFinding,
+  EvidenceRefusal, EvidenceAnswer, FactList, StandingMarker,
+} from './index.js';
 
 const sections = [
   {
@@ -19,14 +22,42 @@ const sections = [
     id: 'second-rise', title: 'The second rise',
     text: 'For a week, the river fell. A line of pale silt marked the height of the water on the stone steps.',
     sentence: 'Eight days separated the two peaks.',
-    evidence: {
-      kind: 'anchor', node: 'May observations',
-      quote: 'The second peak came eight days after the first.',
-      source: 'Gauge register · May',
-      passage: 'Local maxima on 12 May and 20 May.'
-    }
+    anchors: [
+      { id: 'gauge-peaks', node: 'North bank gauge', standing: 'verified',
+        quote: 'Local maxima on 12 May and 20 May.', source: 'Gauge register · May, p. 6' },
+      { id: 'peak-interval', node: 'May observations', standing: 'inference',
+        quote: 'The second peak came eight days after the first.', source: 'Field notebook · 21 May' }
+    ]
   }
 ];
+
+function Review({ anchors }) {
+  return <EvidencePanel>
+    <FactList items={[
+      { label: 'Tier', value: 'Inference' },
+      { label: 'Field report', value: 'Strong enough' },
+      { label: 'Public notice', value: 'Too weak' },
+    ]} />
+    <EvidenceFinding label="Finding from review" check="peak-times">
+      The register gives dates without times.
+    </EvidenceFinding>
+    <section className="ds-stack ts-evidence-part">
+      <h3>Anchored passages</h3>
+      {anchors.map(anchor => <div className="ds-stack ts-anchor" key={anchor.id}>
+        <div className="ds-row">
+          <strong>{anchor.node}</strong>
+          <StandingMarker standing={anchor.standing} />
+        </div>
+        <EvidenceQuote>{anchor.quote}</EvidenceQuote>
+        <EvidenceSource>{anchor.source}</EvidenceSource>
+      </div>)}
+    </section>
+    <section className="ds-stack ts-evidence-part" aria-label="Response">
+      <EvidenceRefusal label="Refusal" node="North bank gauge">The log cannot establish an exact interval in hours.</EvidenceRefusal>
+      <EvidenceAnswer label="The writer’s answer">I counted calendar dates. I’ll make that clear in the next draft.</EvidenceAnswer>
+    </section>
+  </EvidencePanel>;
+}
 
 export const Page = () => {
   const [current, select] = useState(0);
@@ -53,8 +84,10 @@ export const Page = () => {
           </section>
         )}
       </article>
-      <EvidencePanel evidence={records[current]}
-        onAccept={item => decide({...item, kind: 'anchor'})} onDismiss={() => decide(null)} />
+      {sections[current].anchors
+        ? <Review anchors={sections[current].anchors} />
+        : <EvidencePanel evidence={records[current]}
+            onAccept={item => decide({...item, kind: 'anchor'})} onDismiss={() => decide(null)} />}
       <nav aria-label="Outline" className="ds-stack ts-outline">
         <h2 className="ds-heading">Outline</h2>
         {sections.map(({id, title}, i) =>

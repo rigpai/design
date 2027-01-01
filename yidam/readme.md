@@ -217,6 +217,13 @@ ui_kits/
 | Tag | core | Removable label chip |
 | Card | core | Content container with optional hover |
 | Avatar | core | Elector/agent avatar with initials |
+| EvidenceAnswer | core | A writer’s response in their own words |
+| EvidenceFinding | core | A reported finding with an optional check identifier |
+| EvidenceQuote | core | A verbatim passage with preserved whitespace |
+| EvidenceRefusal | core | A quoted refusal with optional attribution |
+| EvidenceSource | core | Source attribution with optional surrounding text |
+| FactList | core | Labelled facts and values in a description list |
+| StandingMarker | core | Compact standing supplied by the caller |
 | Input | forms | Text input with label + error |
 | Textarea | forms | Multi-line input |
 | Select | forms | Dropdown select |
@@ -235,6 +242,11 @@ ui_kits/
 | StatusMeter | measurement | A test run as a bar — asserted / failed / skipped |
 | CoverageBar | measurement | Line coverage, including the unmeasured state |
 | Sparkline | measurement | Shows a trend and the latest value. A trend needs at least two records. |
+
+Keep `ClaimMarker` in running node prose for bracketed standing and optional annotation.
+In a fact list or beside an attributed passage, use `StandingMarker` with the standing supplied
+by the report. Both use the same `--status-*` colours. A missing standing is distinct from `open`.
+Use `EvidenceQuote` for the exact span and `EvidenceSource` for its locator and surrounding words.
 
 ## Previews and web export
 

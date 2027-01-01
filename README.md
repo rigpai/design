@@ -84,6 +84,10 @@ On smaller screens use the name links to move between previews. The review forms
 entry details work in the index, which uses fictional data. Open `dist/sample/manuscript.html` to inspect
 the evidence for a sentence and try accepting or dismissing a suggestion. Reload to reset the preview.
 
+Select **The second rise** in the manuscript to inspect a claim with two anchors, then compare
+the same observation in `dist/sample/corpus.html`. Both compose the [shared evidence parts](rigpai/readme.md#evidence).
+The corpus keeps inline claim markers. The manuscript groups each standing with its own passage and source.
+
 Open `dist/sample/interactions.html` to try the [shared interaction states](rigpai/readme.md#interaction-states)
 under each stylesheet. Select a passage, toggle bold, inspect a match, simulate a failed save or open
 the review dialog. The sample keeps changes in memory.
