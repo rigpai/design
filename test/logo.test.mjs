@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { walk } from '../scripts/lib/files.ts';
 import { decode } from '../scripts/lib/png.mjs';
-import { PARENT, ROOT, TOOLS, isColour, read } from './setup.mjs';
+import { compute } from '../scripts/lib/css.ts';
+import { PARENT, ROOT, TOOLS, isColour, loadTokens, read } from './setup.mjs';
 
 const node = (...args) => execFileSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -56,6 +57,29 @@ test("the parent's logo uses only colours from its palette", () => {
 	const used = files.flatMap(({ path }) => [...read(ROOT)(path).matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0]));
 	assert.ok(used.length > 5 && used.every(isColour));
 	assert.deepEqual(used.filter((c) => !palette.includes(`${c};`)), []);
+});
+
+test('dark icons and social images keep the light artwork and use the dark palette at every size', () => {
+	const css = loadTokens(join(ROOT, PARENT));
+	const light = compute(css, { themes: ['light'] });
+	const dark = compute(css, { themes: ['dark'] });
+	for (const name of [PARENT, 'tonpa']) {
+		for (const stem of ['app-icon', 'social']) {
+			const base = `${name}/assets/${stem}`;
+			const source = `${base}-dark.svg`;
+			const expected = read(out)(`${base}.svg`)
+				.replaceAll(light.get('--surface-base'), dark.get('--surface-base'))
+				.replaceAll(light.get('--brand-600'), dark.get('--brand-200'))
+				.replaceAll(light.get('--neutral-900'), dark.get('--neutral-50'));
+			assert.equal(read(out)(source), expected, source);
+			const sizes = stem === 'app-icon' ? [180, 192, 512] : [1200];
+			for (const width of sizes) {
+				const path = stem === 'app-icon' ? `${base}-dark-${width}.png` : `${base}-dark.png`;
+				const height = stem === 'app-icon' ? width : 630;
+				assert.ok(rasters.some(r => r.path === path && r.from === source && r.width === width && r.height === height), path);
+			}
+		}
+	}
 });
 
 test('every PNG matches its SVG, with opaque home screen icons and cards', () => {
