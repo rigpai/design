@@ -1,6 +1,6 @@
 {
 	"name": "@rigpai/design",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"private": true,
 	"workspaces": ["test/react18"],
 	"description": "The RigpAI brand and design system, and the design layers of its tools",
