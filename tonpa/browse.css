@@ -1,0 +1,105 @@
+@import "./tokens.css";
+
+/* The list responds to its column, including beside a reading pane. */
+.tp-index {
+  container-type: inline-size;
+  color: var(--text-primary);
+  font: var(--index-description-size)/var(--leading-normal) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.tp-index :is(ul, h2, p, dl, dd) { margin: 0; padding: 0; }
+.tp-index ul { list-style: none; }
+.tp-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.tp-tools > * { min-width: 0; }
+.tp-head, .tp-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem 7rem 5rem;
+  padding-inline: var(--space-2);
+  column-gap: var(--index-column-gap);
+  align-items: baseline;
+}
+.tp-head {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-thin) solid var(--border-ui-strong);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+.tp-head [role="status"] { color: var(--text-accent); font-weight: var(--weight-semibold); }
+.tp-head > :nth-child(2), .tp-count { text-align: right; }
+.tp-entry {
+  position: relative;
+  padding-block: var(--index-inset);
+  border-bottom: var(--border-thin) solid var(--border-ui);
+}
+.tp-entry:focus-within, .tp-entry:has(details[open]) { background: var(--surface-raised); }
+.tp-identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-0-5) var(--space-3);
+  align-items: baseline;
+}
+.tp-identity span {
+  font: var(--index-reference-size)/var(--leading-normal) var(--font-mono);
+  color: var(--text-tertiary);
+}
+.tp-entry h2 {
+  font: var(--weight-semibold) var(--index-entry-size)/var(--leading-tight) var(--font-display);
+  letter-spacing: var(--heading-tracking);
+}
+.tp-entry a { color: var(--text-link); text-underline-offset: 0.18em; }
+.tp-entry h2 a { color: var(--text-primary); text-decoration: none; }
+.tp-entry a:hover { color: var(--text-link-hover); text-decoration: underline; }
+.tp-entry :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.tp-entry p { margin-top: var(--index-line-gap); color: var(--text-secondary); max-width: 76ch; }
+.tp-count, .tp-entry time { font-variant-numeric: tabular-nums; }
+.tp-entry time { color: var(--text-secondary); }
+.tp-entry details { grid-column: 1 / -1; }
+.tp-entry summary {
+  position: absolute;
+  right: var(--space-1);
+  top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-accent);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+.tp-entry summary::-webkit-details-marker { display: none; }
+.tp-entry summary::after { content: '＋' / ''; margin-left: var(--space-1); }
+.tp-entry details[open] summary::after { content: '−' / ''; }
+.tp-entry summary:hover, .tp-entry details[open] summary { background: var(--surface-accent); }
+.tp-entry dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-md);
+}
+.tp-entry dl > div { min-width: 0; }
+.tp-entry dt { color: var(--text-secondary); font-size: var(--index-reference-size); }
+.tp-entry dl :is(a, code) { font: var(--index-reference-size)/var(--leading-normal) var(--font-mono); }
+.tp-entry code { user-select: all; }
+.tp-head + .ds-row { padding-block: var(--space-5); }
+.tp-sr, .tp-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (width < 42rem) {
+  .tp-head > [aria-hidden] { display: none; }
+  .tp-head { display: block; }
+  .tp-entry { grid-template-columns: auto 1fr; column-gap: var(--space-4); }
+  .tp-main { grid-column: 1 / -1; margin-bottom: var(--space-2); }
+  .tp-identity { padding-right: 5.5rem; }
+  .tp-unit { position: static; clip-path: none; }
+  .tp-identity span { flex-basis: 100%; }
+  .tp-count, .tp-entry time { font-size: var(--index-reference-size); }
+  .tp-entry time::before { content: 'Updated '; }
+}
+@container (width < 32rem) {
+  .tp-tools { grid-template-columns: minmax(0, 1fr); }
+}

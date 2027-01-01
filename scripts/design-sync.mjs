@@ -123,7 +123,7 @@ function usage(name) {
   const role = name.split('-')[0];
   const R = {
     surface: 'Surface role.', text: 'Text role.', border: 'Border role.', action: 'Interactive control role; follows the theme accent.',
-    status: 'Claim status role: verified, inference or open. Not a run outcome.', danger: 'Destructive action or invalid field. Declared once; no theme restyles it.',
+    status: 'Claim status role: verified, inference or open. Not a run outcome.', danger: 'An irreversible action.',
     run: 'Run outcome (tests, measurements). Deliberately not the claim triple.', phase: 'Phase tint; follows the theme accent.',
     tone: 'A brand hue for a chip, tag or avatar; not themed.', notice: 'The ground of a toast that reports a result.', avatar: 'A person or an agent.',
   };
@@ -131,19 +131,28 @@ function usage(name) {
 }
 
 const colorTokens = []; const families = {};
+const cssRoles = new Map();
 const push = (fam, t) => (families[fam] ??= { tokens: [] }).tokens.push(t);
 const seen = new Set();
 for (const name of order) {
   const v = root.get(name);
   if (seen.has(name)) continue; seen.add(name);
+  const f = fileOf.get(name);
+  // Keep responsive values, aliases and composites in CSS. A var() here need
+  // not be a colour, and resolving the value would lose its link to the scale.
+  if ((f.endsWith('spacing.css') && !/^space-(px|[0-9])/.test(name)) ||
+      (f.endsWith('typography.css') && !/^(font|leading|weight|tracking)-/.test(name)) ||
+      name.startsWith('transition-')) {
+    cssRoles.set(name, v);
+    continue;
+  }
   if (isColor(v) && !name.startsWith('shadow-')) {
     const value = { sid: colorValue(v, name) };
     for (const [t, m] of Object.entries(themes)) if (m.has(name)) value[t] = colorValue(m.get(name), name);
     colorTokens.push({ name, value, usage: usage(name) });
     continue;
   }
-  const f = fileOf.get(name);
-  if (name.startsWith('space-inset') || name.startsWith('transition-') || name.startsWith('font-') || name.startsWith('text-')) continue;
+  if (name.startsWith('font-')) continue;
   if (f.endsWith('spacing.css')) push('spacing', { name, value: v, usage: usage(name) });
   else if (name.startsWith('radius-')) push('radius', { name, value: v, usage: usage(name) });
   else if (name.startsWith('border-')) push('borderWidth', { name, value: v, usage: usage(name) });
@@ -182,7 +191,7 @@ const type = {
   fonts,
   families: { display: td.get('font-display'), serif: td.get('font-serif'), ui: td.get('font-ui'), mono: td.get('font-mono') },
   groups: [
-    { name: 'Display', family: 'display', styles: sizes.filter(([k]) => /^text-(2xl|3xl|4xl|5xl|6xl|7xl)$/.test(k)).reverse().map(([k, v]) => ({ name: `display-${k.slice(5)}`, fontSize: px(v), lineHeight: td.get('leading-tight'), fontWeight: 400 })) },
+    { name: 'Display', family: 'display', styles: sizes.filter(([k]) => /^text-(2xl|3xl|4xl|5xl|6xl|7xl)$/.test(k)).reverse().map(([k, v]) => ({ name: `display-${k.slice(5)}`, fontSize: px(v), lineHeight: td.get('leading-tight'), fontWeight: Number(final.get('--heading-weight')) })) },
     { name: 'Prose', family: 'serif', styles: ['lg', 'base', 'sm'].map((s) => ({ name: `prose-${s}`, fontSize: px(td.get(`text-${s}`)), lineHeight: td.get('leading-relaxed'), fontWeight: 400 })) },
     { name: 'UI', family: 'ui', styles: ['base', 'sm', 'xs', '2xs'].map((s) => ({ name: `ui-${s}`, fontSize: px(td.get(`text-${s}`)), lineHeight: td.get('leading-normal'), fontWeight: s === 'base' ? 400 : 500 })) },
     { name: 'Mono', family: 'mono', styles: ['sm', 'xs'].map((s) => ({ name: `mono-${s}`, fontSize: px(td.get(`text-${s}`)), lineHeight: td.get('leading-normal'), fontWeight: 400 })) },
@@ -201,7 +210,7 @@ const tokens = {
     paths: { tokens: 'yidam/tokens.css', readme: 'yidam/readme.md', assets: 'yidam/assets', components: 'yidam/components' },
     components: Object.fromEntries(comps.map((c) => [c.name, origin(`components/${c.group}/${c.name}.jsx`)])),
     synced: new Date().toISOString().slice(0, 10),
-    notSynced: '--space-inset-* and --transition-* are composites (two lengths; property lists) the token grammar has no family for: they ship in components/bundle.css. --text-* sizes are expressed as type styles. The prefers-color-scheme block equals [data-theme="dark"] and is the dark theme here.',
+    notSynced: 'Layout and typography roles, insets and transitions ship in components/bundle.css. --text-* sizes are expressed as type styles. The prefers-color-scheme block equals [data-theme="dark"] and is the dark theme here.',
   },
   color: {
     themes: [{ id: 'sid', name: 'sid (gold, default)' }, { id: 'tara', name: 'tara (jade)' }, { id: 'kal', name: 'kal (crimson)' }, { id: 'manny', name: 'manny (saffron)' }, { id: 'dark', name: 'dark' }],
@@ -228,11 +237,9 @@ if (/<\/script|<!--/i.test(bundle)) throw new Error('bundle holds </script or <!
 write('components/bundle.js', bundle);
 
 const motion = read('tokens/motion.css'); const md = decls(blocks(motion)[0].body);
-const sp = decls(blocks(read('tokens/spacing.css'))[0].body);
-write('components/bundle.css', `/* Composites the token grammar has no family for, copied from the yidam bundle of rigpai/design @ ${SHA}. */
+write('components/bundle.css', `/* Layout, typography and transitions from the yidam bundle of rigpai/design @ ${SHA}. */
 :root {
-${[...sp].filter(([k]) => k.startsWith('space-inset')).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
-${[...md].filter(([k]) => k.startsWith('transition-')).map(([k, v]) => `  --${k}: ${v};`).join('\n')}
+${[...cssRoles].map(([k, v]) => `  --${k}: ${v};`).join('\n')}
 }
 @media (prefers-reduced-motion: reduce) {
   :root { ${[...md].filter(([k]) => k.startsWith('duration-')).map(([k]) => `--${k}: 0ms;`).join(' ')} }
@@ -247,7 +254,7 @@ const PREVIEW = {
   Avatar: [72, `<Row><Avatar name="alice" variant="human" size="md" /><Avatar name="agent-01" variant="agent" size="sm" /><Avatar name="ma/bob" size="lg" /></Row>`],
   Badge: [72, `<Row><Badge variant="gold">genesis</Badge><Badge variant="rigpa" dot>rigpa/first-synthesis</Badge><Badge variant="verified">verified</Badge><Badge variant="open" size="sm">open question</Badge></Row>`],
   Button: [80, `<Row><Button variant="primary" size="md">Commit epistemic</Button><Button variant="ghost" size="sm">Discard</Button><Button variant="subtle" size="sm">Details</Button><Button variant="danger" size="md">Delete node</Button></Row>`],
-  Card: [150, `<Row><Card padding="md"><p style={{margin:0}}>Node content goes here.</p></Card><Card padding="sm" onClick={() => {}}><strong>Watershed Boundaries</strong></Card></Row>`],
+  Card: [150, `<Row><Card padding="md"><p style={{margin:0}}>Node content goes here.</p></Card><Card padding="sm" onClick={() => {}}><strong>Watershed boundaries</strong></Card></Row>`],
   Tag: [72, `<Row><Tag onRemove={() => {}}>watershed</Tag><Tag variant="rigpa" onRemove={() => {}}>rigpa/first-synthesis</Tag><Tag variant="gold">axiom</Tag></Row>`],
   Dialog: [420, `<Dialog open onClose={() => {}} title="Commit epistemic change" footer={<><Button variant="ghost">Cancel</Button><Button>Commit</Button></>}><Textarea label="Commit message" rows={4} placeholder="What changed in the world of knowledge?" /></Dialog>`],
   Toast: [260, `<Col><Toast type="success" message="Epistemic commit recorded" detail="3 nodes updated · genesis@a3f2b1c" onDismiss={() => {}} /><Toast type="info" message="Index refresh in progress" /><Toast type="error" message="Connector failed" detail="nwis: upstream timeout" onDismiss={() => {}} /></Col>`],
@@ -259,7 +266,7 @@ const PREVIEW = {
   Textarea: [180, `<Textarea label="Node excerpt" helper="2–10 sentences; one concept only" rows={4} />`],
   BranchRef: [72, `<Row><BranchRef branch="ma/alice" /><BranchRef branch="rigpa/first-synthesis" /><BranchRef branch="ma/alice" commit="3d8f2a1" /><BranchRef branch="ma/agent-01" short /></Row>`],
   ClaimMarker: [140, `<p style={{fontFamily:'var(--font-serif)', fontSize:'var(--text-base)', lineHeight:1.6, margin:0, maxWidth:560}}>Base flow in the watershed <ClaimMarker type="verified" /> is between 0.3 and 1.2 m³/s. Peak flows <ClaimMarker type="inference" annotation="based on NWIS gauge 09380000" /> occur in spring. Whether snowmelt drives peak timing <ClaimMarker type="open" /> remains under investigation.</p>`],
-  NodeCard: [420, `<Col><NodeCard path=".yidam/corpus/hydrology/watershed-boundaries.md" title="Watershed Boundaries" excerpt="The study watershed is bounded by the Continental Divide to the north and the state line to the south, encompassing 2,400 km²." outgoing={4} incoming={7} lineCount={18} lastModified="2 days ago" markers={['verified']} onClick={() => {}} /><NodeCard path=".yidam/corpus/hydrology/?" title="What drives sediment transport seasonality?" markers={['open']} outgoing={2} incoming={1} isOpenQuestion /></Col>`],
+  NodeCard: [580, `<Col><NodeCard path=".yidam/corpus/hydrology/watershed-boundaries.md" title="Watershed boundaries" excerpt="The study watershed is bounded by the Continental Divide to the north and the state line to the south, encompassing 2,400 km²." outgoing={4} incoming={7} lineCount={18} lastModified="2 days ago" markers={['verified']} onClick={() => {}} /><NodeCard path=".yidam/corpus/hydrology/?" title="What drives sediment transport seasonality?" markers={['open']} outgoing={2} incoming={1} isOpenQuestion /></Col>`],
   PhaseTag: [72, `<Row><PhaseTag phase="Investigation" /><PhaseTag phase="Extraction" /><PhaseTag phase="Synthesis" /><PhaseTag phase="Assessment" /></Row>`],
   CoverageBar: [180, `<Col><CoverageBar label="This change" covered={41} uncovered={7} unmeasured={0} features={['reports']} /><CoverageBar label="This change" covered={0} uncovered={0} unmeasured={128} features={['reports']} /></Col>`],
   Sparkline: [140, `<Col><Sparkline label="Tests asserting" points={[1381, 1394, 1401]} /><Sparkline label="Test seconds" points={[68.2, 71.0, 74.9]} higherIsWorse format={(v) => v.toFixed(1) + 's'} /></Col>`],
@@ -298,21 +305,13 @@ write('README.md', `# yidam
 
 The design system of yidam and the repositories derived from it: living knowledge artifacts kept by humans and agents in git. This page is generated from [rigpai/design](https://github.com/rigpai/design) at \`${SHA}\`, which is its only source: yidam's own layer, on top of the RigpAI parent it extends. To change anything here, edit the code and re-sync.
 
-## What yidam is
+## Design and writing guidelines
 
-${section('## What yidam is')}
+${section('## Design and writing guidelines')}
 
-## Design Philosophy
+## Visual foundations
 
-${section('## Design Philosophy')}
-
-## Content Fundamentals
-
-${section('## Content Fundamentals')}
-
-## Visual Foundations
-
-${section('## Visual Foundations')}
+${section('## Visual foundations')}
 
 ## Iconography
 
@@ -327,7 +326,7 @@ ${section('## Iconography')}
 
 ## Not synced
 
-- \`--space-inset-*\` (two lengths each) and \`--transition-*\` (property lists) have no token family; they ship in \`components/bundle.css\`, with the reduced-motion block that sets every duration to 0ms.
+- Layout and type roles, insets and transitions ship in \`components/bundle.css\`, with the reduced-motion block that sets every duration to 0ms.
 - \`--action-ghost-bg\` is \`transparent\` in the source, written as \`rgba(0, 0, 0, 0)\` in the tokens.
 - The \`prefers-color-scheme: dark\` block equals \`[data-theme="dark"]\` (a repository gate compares them) and appears here only as the \`dark\` theme.
 - \`guidelines/*.card.html\` and \`ui_kits/web-agent/DESIGN.md\` stay in the repository.

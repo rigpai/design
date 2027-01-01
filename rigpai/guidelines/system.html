@@ -6,88 +6,131 @@
 <title>RigpAI system</title>
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="guide.css">
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--surface-base); color: var(--text-primary); font: var(--text-base)/var(--leading-relaxed) var(--font-ui); }
-  main { max-width: 780px; margin: 0 auto; padding: var(--space-12) var(--space-6); }
-  h1, h2 { font-family: var(--font-display); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tight); line-height: var(--leading-tight); }
-  h1 { font-size: var(--text-5xl); margin: 0 0 var(--space-3); }
-  h2 { font-size: var(--text-2xl); margin: var(--space-12) 0 var(--space-3); }
-  p { max-width: 68ch; margin: 0 0 var(--space-4); }
-  code { font-family: var(--font-mono); font-size: 0.9em; }
-  a { color: var(--text-link); }
-  figure { margin: var(--space-6) 0; }
+  figure { container-type: inline-size; margin: var(--space-8) 0 0; }
   figcaption { display: flex; flex-direction: column; margin-bottom: var(--space-2); }
-  figcaption b { font-weight: var(--weight-semibold); }
+  figcaption b { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
   figcaption span { color: var(--text-secondary); font-size: var(--text-sm); }
-  iframe { display: block; width: 100%; max-width: 700px; border: var(--border-thin) solid var(--border-ui); border-radius: var(--radius-lg); }
+  iframe { display: block; width: 100%; border: var(--border-thin) solid var(--border-ui); border-radius: var(--radius-lg); }
+  /* Allow for wrapped specimens when the frame is narrower than the reference viewport. */
+  iframe[src="motion.card.html"] { min-height: 150px; }
+  @container (width < 700px) {
+    iframe[src="colors-tones.card.html"] { min-height: 150px; }
+    iframe[src="colors-semantic.card.html"] { min-height: 440px; }
+    iframe[src="type-display.card.html"] { min-height: 300px; }
+    iframe[src="type-ui.card.html"], iframe[src="type-mono.card.html"] { min-height: 180px; }
+    iframe[src="type-scale.card.html"] { min-height: 480px; }
+    iframe[src="motion.card.html"] { min-height: 220px; }
+  }
+  @container (width <= 472px) {
+    iframe[src="colors-semantic.card.html"] { min-height: 560px; }
+    iframe[src="type-display.card.html"] { min-height: 350px; }
+    iframe[src="type-scale.card.html"] { min-height: 560px; }
+    iframe[src="borders.card.html"] { min-height: 320px; }
+    iframe[src="motion.card.html"] { min-height: 270px; }
+  }
+  @container (width < 356px) {
+    iframe[src="colors-semantic.card.html"] { min-height: 730px; }
+    iframe[src="type-display.card.html"] { min-height: 380px; }
+    iframe[src="type-scale.card.html"] { min-height: 660px; }
+  }
 </style>
 </head>
 <body>
+<header>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/logo-dark.svg"><img src="../assets/logo.svg" alt="RigpAI"></picture>
+  <nav aria-label="Guidelines">
+      <a href="brand.html">Brand</a>
+      <a href="system.html" aria-current="page">System</a>
+      <a href="slides.html">Slides</a>
+  </nav>
+</header>
 <main>
-  <h1>The system</h1>
-  <p>What every RigpAI tool shares: the ground, the scale of type, space, shape and motion. A tool may bring its own colours and fonts. It keeps the role names, and it keeps what each role means.</p>
-  <p>The logo and the rules for it are on <a href="brand.html">the brand page</a>. Each specimen below is a file beside this page, named <code>*.card.html</code>, and it follows light and dark as the reader's system does.</p>
+  <div class="intro">
+    <h1>The system</h1>
+    <p>Every RigpAI tool shares a type scale, spacing, shape and motion. Tools can choose their own colours and fonts while keeping the same roles and meanings.</p>
+  </div>
+  <div class="contents">
+    <nav aria-label="On this page">
+        <a href="#colour">Colour</a>
+        <a href="#type">Type</a>
+        <a href="#space">Space and shape</a>
+        <a href="#motion">Motion</a>
+    </nav>
+    <article>
+      <section id="colour">
+        <h2>Colour</h2>
+        <p>Use pine for the main action and clay for links. In code, refer to each colour by its role.</p>
+        <figure>
+          <figcaption><b>Neutral</b><span>Warm paper and warm text: the ground of every surface</span></figcaption>
+          <iframe src="colors-neutral.card.html" title="Neutral" height="110" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Pine and clay</b><span>Pine for the logo and the main action. Clay for links, and for the second tone</span></figcaption>
+          <iframe src="colors-brand.card.html" title="Pine and clay" height="220" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Roles</b><span>Named by what they are for. Use these in every component, and never a palette colour</span></figcaption>
+          <iframe src="colors-semantic.card.html" title="Roles" height="300" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Tones</b><span>Two hues for a badge or a tag. A tone sets one label apart from another, and means nothing by itself</span></figcaption>
+          <iframe src="colors-tones.card.html" title="Tones" height="130" loading="lazy"></iframe>
+        </figure>
+      </section>
 
-  <h2>Colour</h2>
-  <p>Every surface stands on warm paper, with warm text on it. Pine marks the main action and clay marks a link. In code, use a role and never the colour behind it.</p>
-  <figure>
-    <figcaption><b>Neutral</b><span>Warm paper and warm text: the ground of every surface</span></figcaption>
-    <iframe src="colors-neutral.card.html" title="Neutral" height="110" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Pine and clay</b><span>Pine for the logo and the main action. Clay for links, and for the second tone</span></figcaption>
-    <iframe src="colors-brand.card.html" title="Pine and clay" height="220" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Roles</b><span>Named by what they are for. Use these in every component, and never a palette colour</span></figcaption>
-    <iframe src="colors-semantic.card.html" title="Roles" height="300" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Tones</b><span>Two hues for a badge or a tag. A tone sets one label apart from another, and means nothing by itself</span></figcaption>
-    <iframe src="colors-tones.card.html" title="Tones" height="130" loading="lazy"></iframe>
-  </figure>
+      <section id="type">
+        <h2>Type</h2>
+        <p>Three families, and each has one job. The steps of the scale are the same for every tool, whatever fonts it uses.</p>
+        <figure>
+          <figcaption><b>Display and prose: Source Serif 4</b><span>Headings in semibold, set a little tight. Long reading in regular</span></figcaption>
+          <iframe src="type-display.card.html" title="Display and prose: Source Serif 4" height="210" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Interface: Atkinson Hyperlegible Next</b><span>Labels, buttons and short text. Drawn to keep similar letters apart</span></figcaption>
+          <iframe src="type-ui.card.html" title="Interface: Atkinson Hyperlegible Next" height="150" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Mono: IBM Plex Mono</b><span>Paths, references and code</span></figcaption>
+          <iframe src="type-mono.card.html" title="Mono: IBM Plex Mono" height="150" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Type scale</b><span>--text-xs to --text-5xl, in rem. Every tool uses the same steps</span></figcaption>
+          <iframe src="type-scale.card.html" title="Type scale" height="330" loading="lazy"></iframe>
+        </figure>
+      </section>
 
-  <h2>Type</h2>
-  <p>Three families, and each has one job. The steps of the scale are the same for every tool, whatever fonts it uses.</p>
-  <figure>
-    <figcaption><b>Display and prose: Source Serif 4</b><span>Headings in semibold, set a little tight. Long reading in regular</span></figcaption>
-    <iframe src="type-display.card.html" title="Display and prose: Source Serif 4" height="210" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Interface: Atkinson Hyperlegible Next</b><span>Labels, buttons and short text. Drawn to keep similar letters apart</span></figcaption>
-    <iframe src="type-ui.card.html" title="Interface: Atkinson Hyperlegible Next" height="150" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Mono: IBM Plex Mono</b><span>Paths, references and code</span></figcaption>
-    <iframe src="type-mono.card.html" title="Mono: IBM Plex Mono" height="150" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Type scale</b><span>--text-xs to --text-5xl, in rem. Every tool uses the same steps</span></figcaption>
-    <iframe src="type-scale.card.html" title="Type scale" height="330" loading="lazy"></iframe>
-  </figure>
+      <section id="space">
+        <h2>Space and shape</h2>
+        <p>Space comes in steps of 4px. Borders are thin and shadows are slight, so that a page reads as flat.</p>
+        <figure>
+          <figcaption><b>Space scale</b><span>A 4px unit. Give a layout room: use --space-4 or more between its parts</span></figcaption>
+          <iframe src="spacing.card.html" title="Space scale" height="230" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Borders and radius</b><span>Borders are 1px. A control rounds to 8px, and what holds it a little more</span></figcaption>
+          <iframe src="borders.card.html" title="Borders and radius" height="150" loading="lazy"></iframe>
+        </figure>
+        <figure>
+          <figcaption><b>Shadows</b><span>Little elevation. xs and sm cover most surfaces, and lg is for a dialog</span></figcaption>
+          <iframe src="shadows.card.html" title="Shadows" height="130" loading="lazy"></iframe>
+        </figure>
+      </section>
 
-  <h2>Space and shape</h2>
-  <p>Space comes in steps of 4px. Borders are thin and shadows are slight, so that a page reads as flat.</p>
-  <figure>
-    <figcaption><b>Space scale</b><span>A 4px unit. Give a layout room: use --space-4 or more between its parts</span></figcaption>
-    <iframe src="spacing.card.html" title="Space scale" height="230" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Borders and radius</b><span>Borders are 1px. A control rounds to 8px, and what holds it a little more</span></figcaption>
-    <iframe src="borders.card.html" title="Borders and radius" height="150" loading="lazy"></iframe>
-  </figure>
-  <figure>
-    <figcaption><b>Shadows</b><span>Little elevation. xs and sm cover most surfaces, and lg is for a dialog</span></figcaption>
-    <iframe src="shadows.card.html" title="Shadows" height="130" loading="lazy"></iframe>
-  </figure>
-
-  <h2>Motion</h2>
-  <p>Motion shows what changed, and is never decoration. A reader who asks for less motion gets none.</p>
-  <figure>
-    <figcaption><b>Duration and easing</b><span>Slow and deliberate: 200ms as a rule, and never a bounce. Reduced motion stops every duration</span></figcaption>
-    <iframe src="motion.card.html" title="Duration and easing" height="120" loading="lazy"></iframe>
-  </figure>
+      <section id="motion">
+        <h2>Motion</h2>
+        <p>Motion shows what changed, and is never decoration. A reader who asks for less motion gets none.</p>
+        <figure>
+          <figcaption><b>Duration and easing</b><span>Slow and deliberate: 200ms as a rule, and never a bounce. Reduced motion stops every duration</span></figcaption>
+          <iframe src="motion.card.html" title="Duration and easing" height="120" loading="lazy"></iframe>
+        </figure>
+      </section>
+      <footer>
+        <p>Each specimen lives beside this page in a <code>*.card.html</code> file and follows your system’s light or dark theme.</p>
+      </footer>
+    </article>
+  </div>
 </main>
 </body>
 </html>

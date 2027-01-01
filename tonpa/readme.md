@@ -2,6 +2,37 @@
 
 tonpa is the public index of yidam corpora. It inherits RigpAI’s styles, fonts and components.
 
+## Browsing the index
+
+Import `browse.css` once for an index page. It includes `tokens.css`. Use the public entry point
+and pass the validated `corpora` array from `index.json`.
+
+```jsx
+import './design/browse.css';
+import { CorpusIndex } from './design/index.js';
+
+export function IndexPage({ index }) {
+  return (
+    <main className="ds-stack">
+      <h1 className="ds-title">Corpora</h1>
+      <CorpusIndex corpora={index.corpora} />
+    </main>
+  );
+}
+```
+
+The index uses Source Serif 4 for titles, Atkinson Hyperlegible Next for descriptions and counts,
+and IBM Plex Mono for repository names, revisions and commands. Keep the shared warm surfaces,
+pine controls and clay links. Use a single list with thin rules between entries.
+
+- At 42rem of available width, note totals and dates form columns. Below that they follow the description.
+- Details show the source, revision and license. Only entries with a release show an install command.
+- The list works as static HTML. React adds search and sorting by title, note count or revision date.
+- Run `mise run sample` in the design repository and open `dist/sample/browse.html` for the interactive example.
+  Its repositories and releases are fictional.
+
+## Artwork
+
 **Cuttings** is the official [tonpa logo](assets/logo.svg). Its split canopy and curved foot form a lowercase **t**.
 Use the full logo at 24 px high or larger. The [wordmark](assets/wordmark.svg) uses custom serif outlines.
 

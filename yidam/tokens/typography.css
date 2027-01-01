@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────
    yidam · Typography
-   Four families; each carries meaning. The size scale, line heights,
-   weights and letter spacing come from the parent.
+   Four families share the parent scale. Display type has its own
+   spacing and prose has a separate measure from interface text.
    ───────────────────────────────────────────────────────────────── */
 
 :root {
@@ -15,4 +15,11 @@
   --font-ui:      'DM Sans', system-ui, -apple-system, sans-serif;
   /* Mono: IBM Plex Mono — node paths, refs, code, commit hashes       */
   --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
+
+  --title-size: clamp(var(--text-4xl), 1.5rem + 3vw, var(--text-6xl));
+  --heading-tracking: -0.01em;
+  --node-title-size: var(--text-2xl);
+  --node-excerpt-size: var(--text-base);
+  --node-measure: 60ch;
+  --reference-size: var(--text-xs);
 }

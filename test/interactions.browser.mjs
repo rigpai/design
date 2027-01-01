@@ -1,11 +1,13 @@
-// Render static markup. Only the test driver can run JavaScript on these pages.
+// Exercise static markup first. The index also has a mounted search and sort test.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+import { requireReact } from '../scripts/lib/react.ts';
 import { chromium } from 'playwright-core';
-import { html, render } from '../scripts/sample.ts';
+import { html, render, writeSamples } from '../scripts/sample.ts';
 import { bundles } from './setup.mjs';
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -31,7 +33,8 @@ async function colour(target, property, role) {
 	assert.equal(actual, expected, `${target} ${property} should use ${role}`);
 }
 
-for (const [name, dir] of Object.entries(bundles())) {
+const made = bundles();
+for (const [name, dir] of Object.entries(made)) {
 	const markup = render(dir, `
 		import React from 'react';
 		import { Button, Breadcrumb, Card, Tag, Tooltip, ${name === 'yidam' ? 'NodeCard' : ''} } from './index.js';
@@ -84,7 +87,7 @@ for (const [name, dir] of Object.entries(bundles())) {
 			await page.keyboard.up('Space');
 			await colour(primary, 'backgroundColor', 'action-bg');
 			for (const label of ['Static', 'Interactive', ...(name === 'yidam' ? ['Node'] : [])]) {
-				const card = label === 'Node' ? page.getByText(label).locator('..') : page.getByText(label);
+				const card = page.locator('[data-ds-card]').filter({ hasText: label });
 				await card.hover();
 				await colour(card, 'borderTopColor', label === 'Static' ? 'border-ui' : 'border-strong');
 			}
@@ -107,4 +110,164 @@ for (const [name, dir] of Object.entries(bundles())) {
 			await hint.waitFor({ state: 'hidden' });
 		}
 	});
+
+	test(`${name}: controls align and card content reflows with the type scale`, async (t) => {
+		const content = render(dir, `
+			import React from 'react';
+			import { Badge, Button, Card, Input, Select, Tag } from './index.js';
+			export const Page = () => <Card className="ds-stack">
+				<h2 className="ds-heading">Review notes</h2>
+				<div className="ds-row" id="labels"><Badge>Draft</Badge><Tag>Field work</Tag></div>
+				<div className="ds-grid">
+					<Input label="Title" helper="Shown in the list" />
+					<Select label="Role" options={['Editor']} />
+				</div>
+				<div className="ds-row"><Button>Save changes</Button><Button href="#">Read notes</Button></div>
+				<div className="ds-row"><Input size="sm" aria-label="Query" /><Button size="sm">Find</Button></div>
+			</Card>`);
+		const file = join(dir, 'composition.html');
+		writeFileSync(file, html(content, './tokens.css'));
+		const page = await browser.newPage();
+		t.after(() => page.close());
+		await page.goto(pathToFileURL(file).href);
+		for (const width of [960, 320]) {
+			await page.setViewportSize({ width, height: 900 });
+			for (const rem of [16, 20]) {
+				await page.evaluate(size => { document.documentElement.style.fontSize = size + 'px'; }, rem);
+				await page.evaluate(() => document.fonts.ready);
+				const labels = await page.locator('#labels > span').evaluateAll(els => els.map(el => el.offsetHeight));
+				assert.equal(labels.length, 2);
+				assert.equal(labels[0], labels[1], 'Badge and Tag should align');
+				const sizes = await page.locator('input, select, button, a').evaluateAll(els => els.map(el => el.offsetHeight));
+				assert.deepEqual(sizes, [2.5, 2.5, 2.5, 2.5, 2, 2].map(n => n * rem));
+				const [title, role] = await page.locator('input, select').evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+				assert.equal(title === role, width === 960);
+				assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+				assert.equal(await page.locator('h2').evaluate(el => getComputedStyle(el).fontWeight), '600');
+			}
+		}
+	});
+
+	if (name === 'yidam') test('yidam: long references wrap and neighbouring nodes align their edge counts', async (t) => {
+		const content = render(dir, `
+			import React from 'react';
+			import { BranchRef, ClaimMarker, NodeCard, PhaseTag } from './index.js';
+			export const Page = () => <main className="ds-stack">
+				<div className="ds-row">
+					<BranchRef branch="rigpa/watershed-boundaries-and-seasonal-sediment-transport" commit="abc123456" />
+					<PhaseTag phase="Investigation" />
+				</div>
+				<ClaimMarker type="inference" annotation="Based on measurements collected over twenty years at the north bank gauge." />
+				<div className="ds-grid">
+					<NodeCard title="North bank" outgoing={4} />
+					<NodeCard path=".yidam/corpus/hydrology/watershed-boundaries-and-seasonal-sediment-transport.md"
+						title="How does snowmelt affect streamflow?" excerpt="The gauge records peak flow in June."
+						markers={['verified','inference','open']} lineCount={123} lastModified="two weeks ago" />
+				</div>
+			</main>`);
+		const file = join(dir, 'nodes.html');
+		writeFileSync(file, html(content, './tokens.css'));
+		const page = await browser.newPage();
+		t.after(() => page.close());
+		await page.goto(pathToFileURL(file).href);
+		for (const width of [320, 960]) {
+			await page.setViewportSize({ width, height: 900 });
+			for (const rem of [16, 20]) {
+				await page.evaluate(size => { document.documentElement.style.fontSize = size + 'px'; }, rem);
+				await page.evaluate(() => document.fonts.ready);
+				assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+				const edges = await page.locator('[title="Outgoing edges"]').evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+				assert.equal(edges.length, 2);
+				assert.equal(edges[0] === edges[1], width === 960);
+			}
+		}
+	});
+
+	if (name === 'tonpa') test('tonpa: browse and inspect corpora with or without client scripts', async t => {
+		const page = await browser.newPage();
+		t.after(() => page.close());
+		page.setDefaultTimeout(3000);
+		const file = join(dir, 'browse.html');
+		const sample = `
+			import React from 'react';
+			import { CorpusIndex } from './index.js';
+			const common = { description: 'Survey', commit: 'a09bcde0', license: 'MIT', address: null,
+				repository: 'https://github.com/example/' + 'long-name-'.repeat(8) };
+			export const Page = () => <CorpusIndex corpora={[
+				{...common, id:'b', title:'Birch', notes:1000, committed_at:'2026-04-12', release:{tag:'v1'}},
+				{...common, id:'a', title:'Alder', notes:1, committed_at:'2026-05-10', release:null},
+			]} />;`;
+		writeFileSync(file, html('<div id="index">' + render(dir, sample, true) + '</div>', './browse.css'));
+		await page.goto(pathToFileURL(file).href);
+		const names = page.locator('h2');
+		assert.deepEqual(await names.allTextContents(), ['Alder', 'Birch']);
+		assert.equal(await page.getByRole('searchbox').count(), 0);
+		await page.locator('summary').last().focus();
+		await page.keyboard.press('Enter');
+		await page.locator('code').waitFor();
+		assert.equal(await page.locator('code').count(), 1);
+		for (const width of [320, 1024]) {
+			await page.setViewportSize({ width, height: 800 });
+			await page.evaluate(() => document.fonts.ready);
+			assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+			const [heading, count] = await page.locator('li:first-child .tp-count, li:first-child h2')
+				.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
+			assert.equal(Math.abs(count - heading) < 10, width === 1024);
+		}
+
+		await build({
+			stdin: { contents: sample + `
+				import { hydrateRoot } from 'react-dom/client';
+				hydrateRoot(document.getElementById('index'), <Page />);`,
+				loader: 'jsx', resolveDir: dir },
+			alias: { react: requireReact.resolve('react'), 'react-dom/client': requireReact.resolve('react-dom/client') },
+			bundle: true, outfile: join(dir, 'test-index.js'),
+		});
+		const errors = [];
+		page.on('pageerror', e => errors.push(e.message));
+		await page.reload();
+		await page.addScriptTag({ path: join(dir, 'test-index.js') });
+		const search = page.getByRole('searchbox');
+		await search.fill('BIR');
+		assert.deepEqual(errors, []);
+		assert.deepEqual(await names.allTextContents(), ['Birch']);
+		await search.fill('missing');
+		await page.getByRole('button', { name: 'Clear search' }).click();
+		await page.getByRole('combobox').selectOption('notes');
+		assert.deepEqual(await names.allTextContents(), ['Birch', 'Alder']);
+		await page.getByRole('combobox').selectOption('recent');
+		assert.deepEqual(await names.allTextContents(), ['Alder', 'Birch']);
+	});
 }
+
+test('family comparison keeps the theme across both views and fits a phone', async t => {
+	const out = join(made.rigpai, '../../sample');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true, colorScheme: 'light' });
+	t.after(() => page.close());
+	page.setDefaultTimeout(4000);
+	await page.goto(pathToFileURL(join(out, 'family.html')).href);
+	const frames = ['rigpai', 'yidam', 'tonpa'].map(id => page.frameLocator('#' + id));
+	await page.getByLabel('Dark', { exact: true }).check();
+	for (const view of ['Same task', 'Pages']) {
+		await page.getByLabel(view, { exact: true }).check();
+		for (const width of [1280, 320]) {
+			await page.setViewportSize({ width, height: 800 });
+			const tops = [];
+			for (const [i, frame] of frames.entries()) {
+				const title = view === 'Same task' ? 'North bank field notes' : ['North bank field notes', 'The spring flood', 'Corpora'][i];
+				await frame.getByRole('heading', { name: title, exact: true }).waitFor();
+				await frame.locator('html[data-theme="dark"]').waitFor();
+				const metrics = await frame.locator('h1').evaluate(async h => {
+					await document.fonts.ready;
+					return [h.getBoundingClientRect().top, document.documentElement.scrollWidth - innerWidth];
+				});
+				tops.push(metrics[0]);
+				assert.equal(metrics[1], 0);
+			}
+			assert.equal(new Set(tops).size, 1);
+		}
+	}
+	await page.getByLabel('Light', { exact: true }).check();
+	for (const frame of frames) await frame.locator('html[data-theme="light"]').waitFor();
+});

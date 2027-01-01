@@ -72,13 +72,23 @@ Set `data-theme` on `<html>` to `light` or `dark` for the default. Press **T** t
 Use the left and right arrows to move between slides, or Home and End to jump to the first or last.
 Print to PDF with the default page size for one 16∶9 slide per page in the active theme.
 
+## Compare the three systems
+
+Run `mise run sample` and open `dist/sample/family.html`. **Pages** shows the review form, corpus and index side by side.
+**Same task** renders the review form in each layer. Switch between light and dark to compare type, spacing and controls.
+On smaller screens use the name links to move between previews. The forms are visual examples. Search, sorting and
+entry details work in the index, which uses fictional data.
+
+The shared page frame aligns the logos, rules and title positions. RigpAI gives a form 46rem of space.
+The corpus uses 55rem for reading and adjacent nodes. The index uses 62rem for its columns and shorter gaps between groups.
+
 ## How the layers work
 
 | Folder | What it holds |
 | --- | --- |
 | [`rigpai/`](rigpai) | The parent: the role names and their default values, spacing, radii, motion, the type scale, and general components |
 | [`yidam/`](yidam) | What yidam changes and adds: its colours, fonts, accent themes, extra roles, extra components, logo and guidelines |
-| [`tonpa/`](tonpa) | The index logo and related artwork. The index inherits the parent’s styles and components |
+| [`tonpa/`](tonpa) | The index artwork, denser typography and spacing, and a searchable `CorpusIndex` built from the parent’s controls |
 
 - **The parent defines the roles**, such as `--surface-base`, `--text-primary` and `--action-bg`. They are in
   [`rigpai/tokens/semantic.css`](rigpai/tokens/semantic.css), and each has a light and a dark value.
@@ -105,7 +115,7 @@ A build combines the parent and a layer:
 
 ### What the parent and yidam have in common
 
-The parent took these from yidam, so that the two look related. yidam did not change.
+The parent takes these from yidam. Both layers now share control heights, field spacing and responsive panel padding.
 
 | Shared | How |
 | --- | --- |
@@ -119,8 +129,8 @@ Edit the shared cards in the renderer and their token values in CSS. Run `mise r
 HTML files in `rigpai/guidelines/` so the system page works directly from a clone. The build writes yidam’s cards
 to `dist/yidam/design/guidelines/`. The other cards stay in their own layers.
 
-yidam still sets every one of these values itself, and a check makes sure of it. A later change to the parent cannot change
-how yidam looks.
+The reference tests cover yidam’s inherited values and its own typography and spacing. Run `mise run sample` and open
+`dist/sample/corpus.html` to see how node cards, claim markers, branch names and form fields fit together.
 
 In yidam, `--rigpa-*` is a blue that means settled understanding. It is not the RigpAI brand colour. Brand colours are named
 `--brand-*`, and a check refuses a parent token that starts with `--rigpa`.
@@ -162,7 +172,7 @@ The release bundles still ship JSX, JavaScript and `.d.ts` declarations. Consume
 | `mise run check-browser` | After `check`, tests static HTML in Chrome with JavaScript disabled, then checks Dialog keyboard navigation and accessibility semantics with React 18 and 19 |
 | `mise run build` | Builds the bundles into `dist/` |
 | `mise run specimens` | Rebuilds the bundles and refreshes the four shared cards in the parent's system page |
-| `mise run sample` | Renders one page under each bundle, into `dist/sample/` |
+| `mise run sample` | Renders the component inventory for each bundle and the review form, corpus and searchable index (`dist/sample/browse.html`) |
 | `mise run mark-generate` | Regenerates every logo file |
 | `mise run release` | Packs the bundles and checksums into `dist/release/`, and publishes nothing |
 
@@ -173,7 +183,7 @@ The build produces three archives and a `SHA256SUMS` file.
 - **`rigpai-v….tar.gz`**: the parent alone.
 - **`yidam-v….tar.gz`**: the parent and yidam's layer, combined into the layout of `yidam/design`. Its consumers need no
   path changes.
-- **`tonpa-v….tar.gz`** includes the parent styles and components with tonpa’s own `design/assets/`.
+- **`tonpa-v….tar.gz`** includes the shared styles and components, tonpa’s assets, `CorpusIndex` and `design/browse.css`.
 
 In each archive:
 

@@ -71,7 +71,11 @@ ${body}
 		`  .row { display: flex; gap: 10px; align-items: center; }
   .box { width: 40px; height: 40px; border: 1px solid var(--border-strong); background: var(--surface-raised);${yidam ? ' display: flex; align-items: center; justify-content: center;' : ''} }
   .lbl { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); text-align: center; margin-top: 3px; }
-  .item { display: flex; flex-direction: column; align-items: center; }`,
+  .item { display: flex; flex-direction: column; align-items: center; }${yidam ? '' : `
+  @media (max-width: 470px) {
+    .row:first-child { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .row:last-child { display: grid; grid-template-columns: auto 1fr; }
+  }`}`,
 		`  <div class="row">
 ${boxes.join('\n')}
   </div>

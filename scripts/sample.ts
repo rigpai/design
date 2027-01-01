@@ -1,11 +1,10 @@
-// One page that uses the general components, rendered once per bundle. The pages differ only in
-// which stylesheet they load, so what differs on screen is the brand and nothing else.
-//
-// usage: node scripts/sample.ts    writes dist/sample/<bundle>.html
+// Generate the family comparison, product examples and shared component inventory.
+// Run node scripts/sample.ts and open dist/sample/family.html.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { indexSample } from './index-sample.ts';
 import { PARENT, ROOT, buildAll } from './build.ts';
 import { requireReact as require } from './lib/react.ts';
 
@@ -33,13 +32,104 @@ export const Page = () => (
   </main>
 );`;
 
+// A complete task alongside the component inventory. Keep its layout in the shared CSS.
+const compositionPage = (brand: string, name: string) => `
+import React from 'react';
+import { Avatar, Badge, Breadcrumb, Button, Card, Checkbox, Input, Select, Textarea } from './index.js';
+export const Page = () => (
+  <div className="ds-page">
+    <header className="ds-masthead">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcSet="../${brand}/design/assets/logo-dark.svg" />
+        <img src="../${brand}/design/assets/logo.svg" alt="${name}" />
+      </picture>
+      <Breadcrumb items={[{ label: 'River survey', href: '#' }, { label: 'Review' }]} />
+    </header>
+    <main className="ds-stack ds-sections">
+      <div>
+        <h1 className="ds-title">North bank field notes</h1>
+        <p className="ds-description">Choose who will review the notes before they go into the survey report.</p>
+      </div>
+      <Card className="ds-stack" as="section">
+        <div>
+          <div className="ds-row"><h2 className="ds-heading">Review request</h2><Badge variant="tone-1">Draft</Badge></div>
+          <p className="ds-description">The reviewer will see this message alongside the latest changes.</p>
+        </div>
+        <div className="ds-grid">
+          <Input label="Reviewer" value="Alice Chen" onChange={() => {}} helper="Project editor" />
+          <Select label="Access" value="Comment" options={['Comment', 'Edit']} onChange={() => {}} />
+        </div>
+        <Textarea label="Message" rows={3} onChange={() => {}} value="Please check the two revised water levels against the survey log." />
+        <Checkbox label="Notify me when the review is complete" checked onChange={() => {}} />
+        <div className="ds-row ds-actions">
+          <Button variant="ghost">Save draft</Button>
+          <Button>Request review</Button>
+        </div>
+      </Card>
+      <section className="ds-stack">
+        <h2 className="ds-heading">Contributors</h2>
+        <div className="ds-grid">
+          <div className="ds-row"><Avatar name="Morgan Lee" />Morgan Lee<Badge>Author</Badge></div>
+          <div className="ds-row"><Avatar name="Survey assistant" variant="agent" />Survey assistant<Badge>Agent</Badge></div>
+        </div>
+      </section>
+    </main>
+  </div>
+)`;
+
+const CORPUS = `
+import React from 'react';
+import { BranchRef, Button, ClaimMarker, Input, NodeCard, PhaseTag, Select } from './index.js';
+export const Page = () => (
+  <div className="ds-page">
+    <header className="ds-masthead">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcSet="../yidam/design/assets/logo-dark.svg" />
+        <img src="../yidam/design/assets/logo.svg" alt="yidam" />
+      </picture>
+      <BranchRef branch="rigpa/watershed" commit="84e26a9" />
+    </header>
+    <main className="ds-stack ds-sections">
+      <section className="ds-stack" style={{gap: 'var(--space-2)'}}>
+        <h1 className="ds-title">The spring flood</h1>
+        <p style={{margin: 0, maxWidth: 'var(--node-measure)', color: 'var(--text-secondary)', font: 'var(--text-lg)/var(--leading-relaxed) var(--font-serif)'}}>
+          The river peaked in May&nbsp;<ClaimMarker type="verified" />. Snowmelt may explain the first rise&nbsp;<ClaimMarker type="inference" />, but the second peak remains unexplained.
+        </p>
+      </section>
+      <section className="ds-stack">
+        <div className="ds-row"><h2 className="ds-heading">Related nodes</h2><PhaseTag phase="Synthesis" /></div>
+        <div className="ds-grid" style={{gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))'}}>
+          <NodeCard path="observations/north-bank.md" title="North bank gauge" excerpt="The water rose twice in May. Eight days separated the two peaks."
+            markers={['verified']} outgoing={3} incoming={7} lineCount={28} lastModified="2 days ago" />
+          <NodeCard path="questions/second-peak.md" title="What caused the second peak?" isOpenQuestion
+            excerpt="A tributary upstream may have carried runoff from the eastern slopes."
+            markers={['inference', 'open']} outgoing={2} incoming={1} lineCount={14} lastModified="Yesterday" />
+        </div>
+      </section>
+      <section className="ds-stack" style={{borderTop: '1px solid var(--border-ui)', paddingTop: 'var(--space-6)'}}>
+        <div className="ds-row" style={{justifyContent: 'space-between'}}>
+          <h2 className="ds-heading">Propose an edge</h2>
+          <BranchRef branch="ma/alice" />
+        </div>
+        <div className="ds-grid">
+          <Input label="From" value="North bank gauge" onChange={() => {}} />
+          <Select label="To" value="What caused the second peak?" onChange={() => {}} options={['What caused the second peak?', 'The spring flood']} />
+        </div>
+        <div className="ds-row ds-actions"><Button variant="ghost">Cancel</Button><Button>Propose edge</Button></div>
+      </section>
+    </main>
+  </div>
+)`;
+
 /** A page as HTML, using the components of the bundle in `dir`. `page` is a module that exports `Page`. */
-export function render(dir: string, page = PAGE): string {
+export function render(dir: string, page = PAGE, hydrate = false): string {
 	const code = execFileSync(join(ROOT, 'node_modules/.bin/esbuild'), ['--bundle', '--format=cjs', '--loader=jsx', '--external:react', `--sourcefile=sample.jsx`], { input: page, cwd: dir, encoding: 'utf8' });
 	const module: { exports: { Page?: unknown } } = { exports: {} };
 	new Function('require', 'module', 'exports', code)(require, module, module.exports);
 	if (typeof module.exports.Page !== 'function') throw new Error('The sample must export a Page component');
-	return require('react-dom/server').renderToStaticMarkup(require('react').createElement(module.exports.Page));
+	const server = require('react-dom/server');
+	const element = require('react').createElement(module.exports.Page);
+	return hydrate ? server.renderToString(element) : server.renderToStaticMarkup(element);
 }
 
 export const html = (body: string, stylesheet: string) => `<!doctype html>
@@ -55,15 +145,31 @@ export const html = (body: string, stylesheet: string) => `<!doctype html>
 </html>
 `;
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const made = buildAll(join(ROOT, 'dist'));
-	const out = join(ROOT, 'dist/sample');
-	rmSync(out, { recursive: true, force: true });
+const familyPage = (body: string, stylesheet: string) =>
+	html(body, stylesheet).replace('</head>', '<script defer src="./family-theme.js"></script></head>');
+
+export function writeSamples(made: ReturnType<typeof buildAll>, out: string) {
 	mkdirSync(out, { recursive: true });
+	indexSample(made.tonpa!, out, (dir, page) => render(dir, page, true));
+	const corpus = render(made.yidam!, CORPUS);
+	writeFileSync(join(out, 'corpus.html'), familyPage(corpus, '../yidam/design/tokens.css'));
+	for (const name of [PARENT, 'yidam', 'tonpa']) {
+		const file = name === PARENT ? 'composition.html' : name + '-review.html';
+		const composition = render(made[name]!, compositionPage(name, name === PARENT ? 'RigpAI' : name));
+		writeFileSync(join(out, file), familyPage(composition, `../${name}/design/tokens.css`));
+	}
+	for (const file of ['family.html', 'family-theme.js']) copyFileSync(join(ROOT, 'scripts', file), join(out, file));
 	// The parent's components, under every stylesheet.
 	const body = render(made[PARENT]!);
 	for (const name of Object.keys(made)) {
 		writeFileSync(join(out, `${name}.html`), html(body, `../${name}/design/tokens.css`));
-		console.log(`dist/sample/${name}.html`);
 	}
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+	const made = buildAll(join(ROOT, 'dist'));
+	const out = join(ROOT, 'dist/sample');
+	rmSync(out, { recursive: true, force: true });
+	writeSamples(made, out);
+	console.log('Open dist/sample/family.html to compare the three designs.');
 }
