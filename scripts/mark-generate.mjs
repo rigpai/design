@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { openSync } from 'fontkit';
 
 const BOX = 24;
 const INK = '#181614';
@@ -398,30 +399,56 @@ const ICON = 40;
 // Current spans 22 by 20 units. Its bounding box must fit inside the safe circle.
 if (Math.hypot(11, 10) > 0.4 * ICON) throw new Error('a circular crop would clip Current');
 const CARD = { w: 1200, h: 630 };
+// Outline the bundled UI font so an image host needs no fonts or stylesheet.
+const captionFont = openSync(join(import.meta.dirname, '../rigpai/tokens/fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2'));
+function caption(text, colour) {
+  const run = captionFont.layout(text);
+  const scale = 46 / captionFont.unitsPerEm;
+  const x = (CARD.w - (run.bbox.minX + run.bbox.maxX) * scale) / 2;
+  let pen = 0;
+  const paths = run.glyphs.map((glyph, i) => {
+    if (!glyph.id) throw new Error(`Missing caption glyph in ${text}`);
+    const { xOffset, yOffset, xAdvance } = run.positions[i];
+    const at = pen + xOffset;
+    pen += xAdvance;
+    const d = glyph.path.toSVG();
+    return d && `    <path transform="translate(${at} ${yOffset})" d="${d}"/>`;
+  });
+  return [`  <g fill="${colour}" transform="translate(${x} 427) scale(${scale} -${scale})">`,
+    ...paths.filter(Boolean), '  </g>'].join('\n');
+}
+
 const rasters = [];
 for (const [mode, paint] of Object.entries(RIGPAI)) {
   const suffix = mode === 'dark' ? '-dark' : '';
   const plate = (w, h) => `  <rect width="${w}" height="${h}" fill="${PAGE[mode]}"/>`;
 
   // Keep the centred lockups clear of a square crop on shared links.
-  function previews(name, aria, mark, transform, lockup) {
+  function previews(name, title, description, mark, transform, lockup) {
     const icon = `${name}/assets/app-icon${suffix}`;
-    const card = `${name}/assets/social${suffix}`;
+    const aria = ` aria-label="${title}"`;
     assets[icon + '.svg'] = { kind: 'icon',
       svg: svg(ICON, ICON, [plate(ICON, ICON), mark].join('\n'), aria) };
-    assets[card + '.svg'] = { kind: 'card',
-      svg: svg(CARD.w, CARD.h, [plate(CARD.w, CARD.h),
-        `  <g transform="translate(600 315) ${transform}">`, lockup, '  </g>'].join('\n'), aria) };
 
     for (const size of [180, 192, 512]) {
       rasters.push({ path: `${icon}-${size}.png`, from: icon + '.svg', width: size, height: size });
     }
-    rasters.push({ path: card + '.png', from: card + '.svg', width: CARD.w, height: CARD.h });
+    function social(stem, y, text) {
+      const card = `${name}/assets/${stem}${suffix}`;
+      const body = [plate(CARD.w, CARD.h),
+        `  <g transform="translate(600 ${y}) ${transform}">`, lockup, '  </g>'];
+      if (text) body.push(caption(text, paint.word));
+      const alt = text ? ` aria-label="${title}. ${text}"` : aria;
+      assets[card + '.svg'] = { kind: 'card', svg: svg(CARD.w, CARD.h, body.join('\n'), alt) };
+      rasters.push({ path: card + '.png', from: card + '.svg', width: CARD.w, height: CARD.h });
+    }
+    social('social', 315);
+    social('social-description', 265, description);
   }
 
-  previews('rigpai', label, current(paint.mark, ICON / 2, ICON / 2),
+  previews('rigpai', 'RigpAI', 'Tools for people and agents who work together.', current(paint.mark, ICON / 2, ICON / 2),
     'scale(1.2) translate(-210 -54)', aligned(paint));
-  previews('tonpa', ' aria-label="tonpa"', draw(cuttings.tonpa.mark, paint.mark, 8, 9),
+  previews('tonpa', 'tonpa', 'The public index of yidam corpora.', draw(cuttings.tonpa.mark, paint.mark, 8, 9),
     'scale(1.3) translate(-195 -55)', toolLockup('tonpa', cuttings.tonpa.mark, paint, cuttings.tonpa));
 }
 rasters.push({ path: 'yidam/icons/vscode/icon.png', from: 'yidam/icons/vscode/icon.svg', width: 128, height: 128, rounded: true });

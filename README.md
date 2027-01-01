@@ -36,11 +36,14 @@ RigpAI and tonpa each ship light and dark artwork with opaque backgrounds. Choos
 | --- | --- | --- |
 | Home screen | `app-icon-180.png` | `app-icon-dark-180.png` |
 | Web app | `app-icon-192.png`, `app-icon-512.png` | `app-icon-dark-192.png`, `app-icon-dark-512.png` |
-| Shared link, 1200 × 630 | `social.png` | `social-dark.png` |
+| Shared link, logo only | `social.png` | `social-dark.png` |
+| Shared link, logo and description | `social-description.png` | `social-description-dark.png` |
 
+All social images are 1200 × 630. Use the logo alone for a square crop and the description for a full-width preview.
 The [RigpAI](rigpai/assets) and [tonpa](tonpa/assets) folders also include SVGs for both themes.
+The generator outlines the descriptions in the bundled Atkinson Hyperlegible Next font, so the images need no external files.
 
-Edit `scripts/mark-generate.mjs` and run `mise run mark-generate` to redraw the logos. The checks compare both
+Run `npm ci` to install the generator dependencies. Edit `scripts/mark-generate.mjs` and run `mise run mark-generate` to redraw the artwork. The checks compare both
 sets of nine SVGs against the approved artwork in `test/reference/cuttings.sha256`. Change those checksums
 only when adopting new artwork.
 
@@ -228,7 +231,6 @@ because yidam no longer has the script that made it:
 
 ### Outstanding tasks
 
-- Design a social image that pairs the logo with a line of text. The current image shows the logo alone.
 - Create presentation slides and reusable templates.
 - Search trademark registers for marks similar to the logo.
 - Compare the [claude.ai artifact](#the-claudeai-artifact) with the current yidam bundle. Get owner approval before
@@ -245,7 +247,7 @@ because yidam no longer has the script that made it:
 
 ### Completed work
 
-- RigpAI and tonpa have light and dark app icons and social images.
+- RigpAI and tonpa have light and dark app icons and social images. Each social image comes with or without a description.
 - The bundle builder, CSS token reader, specimen and sample renderers, and release packager use strict TypeScript.
 - `Avatar`, `Toast` and form controls use shared roles for avatars, notices, borders, field errors and focus.
   yidam sets its own values to preserve its appearance.

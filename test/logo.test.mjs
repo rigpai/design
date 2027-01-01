@@ -64,7 +64,7 @@ test('dark icons and social images keep the light artwork and use the dark palet
 	const light = compute(css, { themes: ['light'] });
 	const dark = compute(css, { themes: ['dark'] });
 	for (const name of [PARENT, 'tonpa']) {
-		for (const stem of ['app-icon', 'social']) {
+		for (const stem of ['app-icon', 'social', 'social-description']) {
 			const base = `${name}/assets/${stem}`;
 			const source = `${base}-dark.svg`;
 			const expected = read(out)(`${base}.svg`)
@@ -78,6 +78,31 @@ test('dark icons and social images keep the light artwork and use the dark palet
 				const height = stem === 'app-icon' ? width : 630;
 				assert.ok(rasters.some(r => r.path === path && r.from === source && r.width === width && r.height === height), path);
 			}
+		}
+	}
+});
+
+test('descriptive social images add a centred caption below the original logo', () => {
+	for (const [name, label] of [
+		[PARENT, 'RigpAI. Tools for people and agents who work together.'],
+		['tonpa', 'tonpa. The public index of yidam corpora.'],
+	]) {
+		for (const suffix of ['', '-dark']) {
+			const base = `${name}/assets/social-description${suffix}`;
+			const svg = read(out)(base + '.svg');
+			assert.ok(svg.includes(`aria-label="${label}"`), base);
+			const { data, width, height } = decode(readFileSync(join(ROOT, base + '.png')));
+			assert.deepEqual([width, height], [1200, 630]);
+			// The lower band should contain a line of ink with equal margins on both sides.
+			let left = width, right = -1;
+			for (let y = 370; y < height; y++) {
+				for (let x = 0; x < width; x++) {
+					if (Math.abs(data[4 * (y * width + x)] - data[0]) < 32) continue;
+					left = Math.min(left, x);
+					right = Math.max(right, x);
+				}
+			}
+			assert.ok(right - left > 600 && left >= 80 && Math.abs(left + right + 1 - width) <= 2, base);
 		}
 	}
 });
