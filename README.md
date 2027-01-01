@@ -67,7 +67,10 @@ contains the light and dark marks, lockups and adaptive favicons.
 A build combines the parent and a layer:
 
 - **Tokens** are combined one declaration at a time. A value the tool sets replaces the parent's, and the rest is inherited.
-- **Any other file** in the layer replaces the parent's file with the same path. That is how yidam has its own `Badge` and `Tag`.
+- **Any other file** in the layer replaces the parent's file with the same path. For example, yidam supplies
+  [extraLabelStyles.js](yidam/components/core/extraLabelStyles.js) and its own prop types and usage notes.
+  Both `Badge` and `Tag` inherit the parent's JSX and share the extra tones `gold`, `rigpa` and `ma`.
+  Only `Badge` adds the claim variants `verified`, `inference` and `open`.
 - **Files listed in `replaces`**, in `layer.json`, are taken whole from the tool. yidam uses its own palette and fonts, so the
   parent's never reach it.
 - **The parent's logo and guidelines** stay out of a tool's bundle.
@@ -169,8 +172,8 @@ yidam's layer was copied from [`goedelsoup/yidam`](https://github.com/goedelsoup
 [`a93bf60b2be801787ae15467aed9ad3de1f2182e`](https://github.com/goedelsoup/yidam/tree/a93bf60b2be801787ae15467aed9ad3de1f2182e/yidam/design).
 The older history is there. `test/reference/` started with that commit's token files and checksums. It now includes
 the light-theme contrast changes and the updated button labels in the theme specimen. The contrast check requires
-at least 4.5:1 for every tested text and background pair, including hover and active button states. Cuttings replaces the original logo files. The only new design files
-besides `tokens.json` are the adaptive favicon and the two small marks.
+at least 4.5:1 for every tested text and background pair, including hover and active button states. Cuttings replaces the original logo files. The
+bundle also adds `tokens.json`, the adaptive favicon, two small marks and the private label style modules.
 
 **yidam uses this bundle.** Since `goedelsoup/yidam#3295`, `yidam/design` in yidam is a copy of a release, and a check
 there fails on a hand edit. So a change to yidam's design starts here:
@@ -209,8 +212,6 @@ because yidam no longer has the script that made it:
 
 **The split, and what may move**
 
-- `Badge` and `Tag` still exist twice. The parent's now have `tone-1` and `tone-2`, which in yidam look the same as its `gold`
-  and `rigpa`. yidam's files stay for the names its code already uses, for `ma`, and for the three claim variants.
 - `Avatar`, `Toast` and the form controls now read neutral roles: `--avatar-*`, `--notice-*`, `--control-border`,
   `--field-error-text` and `--shadow-focus`. yidam sets each to the value it had before.
 - `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.

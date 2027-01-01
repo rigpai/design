@@ -28,7 +28,7 @@ test("general components use only the parent's roles", () => {
 	const palette = new Set(declared(loadTokens(parentDir, 'tokens/colors.css'), LIGHT).keys());
 	const roles = declared(loadTokens(parentDir), LIGHT);
 	const bad = [];
-	for (const file of walk(parentDir).filter((f) => f === 'styles.css' || (f.startsWith('components/') && f.endsWith('.jsx'))))
+	for (const file of walk(parentDir).filter((f) => f === 'styles.css' || (f.startsWith('components/') && /\.jsx?$/.test(f))))
 		for (const [, name] of withoutComments(read(parentDir)(file)).matchAll(/var\((--[\w-]+)/g))
 			if (!roles.has(name) || palette.has(name)) bad.push(`${file}: ${name}`);
 	assert.deepEqual(bad, []);

@@ -9,10 +9,11 @@ import { LIGHT, PARENT, bundles, declared, loadTokens, read, withoutComments } f
 const made = bundles();
 
 for (const [name, dir] of Object.entries(made)) {
-	const files = walk(dir).filter((f) => /^components\/.*\.jsx$/.test(f));
-	const code = Object.fromEntries(files.map((f) => [f, withoutComments(read(dir)(f))]));
+	const sources = walk(dir).filter((f) => /^components\/.*\.jsx?$/.test(f));
+	const files = sources.filter((f) => f.endsWith('.jsx'));
+	const code = Object.fromEntries(sources.map((f) => [f, withoutComments(read(dir)(f))]));
 	const flag = (pattern, allowed = () => false) =>
-		files.flatMap((f) => [...code[f].matchAll(pattern)].filter((m) => !allowed(f, m[0])).map((m) => `${f}: ${m[0]}`));
+		sources.flatMap((f) => [...code[f].matchAll(pattern)].filter((m) => !allowed(f, m[0])).map((m) => `${f}: ${m[0]}`));
 
 	test(`${name}: index.js and the files name the same components`, () => {
 		const listed = [...read(dir)('index.js').matchAll(/export \{ (\w+) \} from '\.\/(components\/\w+\/(\w+)\.jsx)';/g)];
@@ -56,6 +57,35 @@ for (const [name, dir] of Object.entries(made)) {
 
 	test(`${name}: no component types out a duration`, () => {
 		assert.deepEqual(flag(/\b\d*\.?\d+m?s\b/g), []);
+	});
+
+	test(`${name}: Badge and Tag share the parent renderers and keep their variant roles`, () => {
+		for (const component of ['Badge', 'Tag']) {
+			const path = `components/core/${component}`;
+			assert.equal(read(dir)(`${path}.jsx`), read(made[PARENT])(`${path}.jsx`));
+			const badge = component === 'Badge';
+			const roles = {
+				default: ['surface-overlay', badge ? 'text-secondary' : 'text-primary', 'border-ui'],
+			};
+			if (badge) roles.inverse = ['surface-inverse', 'text-inverse', null];
+			const tones = { 'tone-1': 'tone-1', 'tone-2': 'tone-2' };
+			if (name === 'yidam') {
+				Object.assign(tones, { gold: 'tone-gold', rigpa: 'tone-rigpa', ma: 'tone-ma' });
+				if (badge) Object.assign(tones, { verified: 'status-verified', inference: 'status-inference', open: 'status-open' });
+			}
+			for (const [variant, prefix] of Object.entries(tones))
+				roles[variant] = [`${prefix}-bg`, `${prefix}-fg`, `${prefix}-border`];
+
+			const variants = Object.keys(roles).sort();
+			const type = read(dir)(`${path}.d.ts`).match(/variant\?: ([^;]+);/)[1];
+			assert.deepEqual([...type.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort(), variants);
+			const markup = render(dir, `import React from 'react'; import { ${component} } from './index.js';
+				export const Page = () => <>{${JSON.stringify(variants)}.map(v => <${component} key={v} variant={v}>{v}</${component}>)}</>;`);
+			for (const [variant, [bg, fg, border]] of Object.entries(roles)) {
+				const style = `background:var(--${bg});color:var(--${fg});border:1px solid ${border ? `var(--${border})` : 'transparent'}`;
+				assert.ok(markup.includes(`${style}">${variant}</span>`), `${component} ${variant}`);
+			}
+		}
 	});
 
 	test(`${name}: Button with an address is a link that looks like the button`, () => {
