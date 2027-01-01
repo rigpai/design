@@ -10,8 +10,12 @@ description = "Run the checks that need no browser."
 run = "npm ci --silent && node --test 'test/*.test.mjs'"
 
 [tasks.check-browser]
-description = "Test static pages with JavaScript disabled in Chrome. Run check first to install dependencies."
-run = "node --test test/interactions.browser.mjs"
+description = "Test static pages and React dialog accessibility in Chrome. Run check first to install dependencies."
+run = [
+  "node --test test/interactions.browser.mjs",
+  "DESIGN_REACT_MAJOR=18 node --test test/dialog.browser.mjs",
+  "DESIGN_REACT_MAJOR=19 node --test test/dialog.browser.mjs",
+]
 
 [tasks.check-react]
 description = "After check (React 19), repeat component tests with React 18 and render yidam previews with both."
