@@ -16,7 +16,7 @@ run = "node_modules/.bin/tsc --noEmit"
 [tasks.check-browser]
 description = "Test static pages and React dialog accessibility in Chrome. Run check first to install dependencies."
 run = [
-  "node --test test/interactions.browser.mjs",
+  "node --test test/interactions.browser.mjs test/slides.browser.mjs",
   "DESIGN_REACT_MAJOR=18 node --test test/dialog.browser.mjs",
   "DESIGN_REACT_MAJOR=19 node --test test/dialog.browser.mjs",
 ]

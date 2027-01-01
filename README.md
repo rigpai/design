@@ -59,6 +59,19 @@ The same command makes two more sets of proofs in `dist/studies/cuttings/` and `
 Each sheet starts with the original pair (C0 or B0) and shows three variations. The folder for each row
 contains the light and dark marks, lockups and adaptive favicons.
 
+## Presentation templates
+
+Open [the RigpAI slide deck](rigpai/guidelines/slides.html) from a clone or open `design/guidelines/slides.html` in
+the RigpAI bundle. The fonts and images work offline.
+
+To make a new deck, copy the HTML file beside the original. Duplicate, remove or reorder the `<section>` elements
+and replace the example content. The eight layouts cover a title, agenda, section divider, comparison, reference
+list, key figure, image with commentary and closing slide. Section dividers number themselves.
+
+Set `data-theme` on `<html>` to `light` or `dark` for the default. Press **T** to switch during a talk.
+Use the left and right arrows to move between slides, or Home and End to jump to the first or last.
+Print to PDF with the default page size for one 16∶9 slide per page in the active theme.
+
 ## How the layers work
 
 | Folder | What it holds |
@@ -231,7 +244,6 @@ because yidam no longer has the script that made it:
 
 ### Outstanding tasks
 
-- Create presentation slides and reusable templates.
 - Search trademark registers for marks similar to the logo.
 - Compare the [claude.ai artifact](#the-claudeai-artifact) with the current yidam bundle. Get owner approval before
   publishing any changes.
@@ -247,6 +259,7 @@ because yidam no longer has the script that made it:
 
 ### Completed work
 
+- RigpAI has [reusable presentation layouts](#presentation-templates) in light and dark themes.
 - RigpAI and tonpa have light and dark app icons and social images. Each social image comes with or without a description.
 - The bundle builder, CSS token reader, specimen and sample renderers, and release packager use strict TypeScript.
 - `Avatar`, `Toast` and form controls use shared roles for avatars, notices, borders, field errors and focus.
