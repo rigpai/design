@@ -11,10 +11,12 @@
 		"url": "git+https://github.com/rigpai/design.git"
 	},
 	"devDependencies": {
+		"@types/node": "24.19.5",
 		"esbuild": "0.28.2",
 		"oxlint": "1.100.0",
 		"playwright-core": "1.66.1",
 		"react": "19.3.1",
-		"react-dom": "19.3.1"
+		"react-dom": "19.3.1",
+		"typescript": "7.1.2"
 	}
 }

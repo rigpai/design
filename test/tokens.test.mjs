@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { compute, imports, rules, themeNames } from '../scripts/lib/css.mjs';
-import { walk } from '../scripts/lib/files.mjs';
+import { compute, imports, rules, themeNames } from '../scripts/lib/css.ts';
+import { walk } from '../scripts/lib/files.ts';
 import { DARK, DARK_BY_PREFERENCE, LIGHT, PARENT, ROOT, TOOLS, bundles, declared, isColour, loadTokens, read, withoutComments } from './setup.mjs';
 
 const made = bundles();

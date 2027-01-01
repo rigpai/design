@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
-import { PARENT, ROOT, buildAll, tools } from '../scripts/build.mjs';
-import { load } from '../scripts/lib/css.mjs';
+import { PARENT, ROOT, buildAll, tools } from '../scripts/build.ts';
+import { load } from '../scripts/lib/css.ts';
 
 export { PARENT, ROOT };
 export const TOOLS = tools();

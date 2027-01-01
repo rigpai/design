@@ -6,8 +6,8 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
-import { requireReact } from '../scripts/lib/react.mjs';
-import { html } from '../scripts/sample.mjs';
+import { requireReact } from '../scripts/lib/react.ts';
+import { html } from '../scripts/sample.ts';
 import { bundles } from './setup.mjs';
 
 const browser = await chromium.launch({ channel: 'chrome' });

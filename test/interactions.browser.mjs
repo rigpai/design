@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { html, render } from '../scripts/sample.mjs';
+import { html, render } from '../scripts/sample.ts';
 import { bundles } from './setup.mjs';
 
 const browser = await chromium.launch({ channel: 'chrome' });

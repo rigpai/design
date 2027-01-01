@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { walk } from '../scripts/lib/files.mjs';
-import { html, render } from '../scripts/sample.mjs';
+import { walk } from '../scripts/lib/files.ts';
+import { html, render } from '../scripts/sample.ts';
 import { LIGHT, PARENT, bundles, declared, loadTokens, read, withoutComments } from './setup.mjs';
 
 const made = bundles();

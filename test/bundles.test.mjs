@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { pack } from '../scripts/release.mjs';
-import { walk } from '../scripts/lib/files.mjs';
+import { pack } from '../scripts/release.ts';
+import { walk } from '../scripts/lib/files.ts';
 import { PARENT, ROOT, bundles, read, withoutComments } from './setup.mjs';
 
 const [made, again] = [bundles(), bundles()];
