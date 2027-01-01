@@ -45,3 +45,6 @@ Use the full logo at 24 px high or larger. The [wordmark](assets/wordmark.svg) u
   [social-description.png](assets/social-description.png) or [social-description-dark.png](assets/social-description-dark.png).
 
 The generator in `rigpai/design` draws the artwork. Run `mise run mark-generate` there to regenerate it.
+
+The index uses the shared `SearchField` for immediate filtering of the loaded records. The index
+keeps its own sort, counts, links and details. Without JavaScript every entry remains available.

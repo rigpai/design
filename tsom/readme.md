@@ -48,3 +48,14 @@ underlined sentence to inspect its evidence. “The second rise” shows two anc
 standings, a finding and a written answer. Return to “At the crossing” to accept or dismiss the
 suggested passage, then reload to reset the example. The material is fictional and decisions stay in memory. The preview does not call
 a model, read a corpus or edit a manuscript.
+
+## Citing a sentence
+
+Open `dist/sample/cite.html` directly or choose **Find a passage** in the manuscript preview.
+Search for “landing” and use the arrow keys to compare the passages. Only **Add anchor** attaches
+the chosen words. **Back to sentence** restores focus. New anchors stay with that sentence and
+remain separate from earlier checks and pending suggestions. Reopen search to remove them.
+
+The preview uses fictional records and a short local delay. Turn on **Simulate a failed search**
+to see the error state, then turn it off and retry. Reloading resets the example. In the application,
+submit searches explicitly and let the engine supply the original wording, source and standing.

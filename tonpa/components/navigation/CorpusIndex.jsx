@@ -1,5 +1,5 @@
 import React, { useState, useSyncExternalStore } from 'react';
-import { Button, Input, Select } from '../../index.js';
+import { Button, SearchField, Select } from '../../index.js';
 
 const subscribe = () => () => {};
 const inBrowser = () => true;
@@ -65,8 +65,8 @@ export function CorpusIndex({ corpora }) {
   return (
     <div className="tp-index">
       {ready && <div className="tp-tools" role="search" aria-label="Corpora">
-        <Input type="search" aria-label="Search corpora" placeholder="Search by title, owner or license"
-          value={query} onChange={e => setQuery(e.target.value)} />
+        <SearchField hideLabel label="Search corpora" placeholder="Search by title, owner or license"
+          value={query} onChange={setQuery} />
         <Select aria-label="Sort by" options={orders} value={order} onChange={e => setOrder(e.target.value)} />
       </div>}
       <div className="tp-head">

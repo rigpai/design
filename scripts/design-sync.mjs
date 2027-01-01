@@ -251,6 +251,9 @@ write('components/index.d.ts', comps.map((c) => `// ── ${c.name} (${c.group}
 
 // previews: the .prompt.md examples with their free variables made literal
 const PREVIEW = {
+  SearchField: [120, `<SearchField label="Search notes" value="river" onChange={() => {}} onSearch={() => {}} />`],
+  SearchResults: [100, `<SearchResults state="error" message="The folder could not be read." onRetry={() => {}} />`],
+  PassagePicker: [220, `<PassagePicker label="Choose a passage" passages={[{id:'1', node:'North bank gauge', quote:'The river rose twice in May.', source:'Gauge register', standing:'verified'}]} selectedId="1" onSelect={() => {}} />`],
   EvidenceAnswer: [132, `<EvidenceAnswer label="Writer’s answer">I added the dated log entry.</EvidenceAnswer>`],
   EvidenceFinding: [132, `<EvidenceFinding label="Warning from review" check="missing-date">The entry has no date.</EvidenceFinding>`],
   EvidenceQuote: [132, `<EvidenceQuote>Water covered the lower landing.</EvidenceQuote>`],

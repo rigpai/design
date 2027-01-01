@@ -47,9 +47,10 @@ test("yidam: only the expected files extend the original layout", () => {
 	assert.deepEqual(before.filter((f) => !now.includes(f)), [], 'missing');
 	assert.deepEqual(now.filter((f) => !before.includes(f)), [
 		'assets/favicon.svg', 'assets/logo-mark-small-dark.svg', 'assets/logo-mark-small.svg',
-		...['EvidenceAnswer', 'EvidenceFinding', 'EvidenceQuote', 'EvidenceRefusal', 'EvidenceSource', 'FactList', 'StandingMarker']
+		...['EvidenceAnswer', 'EvidenceFinding', 'EvidenceQuote', 'EvidenceRefusal', 'EvidenceSource', 'FactList', 'PassagePicker', 'SearchResults', 'StandingMarker']
 			.flatMap(component => ['d.ts', 'jsx', 'prompt.md'].map(ext => `components/core/${component}.${ext}`)),
 		'components/core/extraLabelStyles.js', 'components/core/labelStyles.js',
+		...['d.ts', 'jsx', 'prompt.md'].map(ext => `components/forms/SearchField.${ext}`),
 		'components/measurement/measurementText.js', 'tokens.json',
 	], 'new');
 });

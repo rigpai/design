@@ -88,6 +88,10 @@ Select **The second rise** in the manuscript to inspect a claim with two anchors
 the same observation in `dist/sample/corpus.html`. Both compose the [shared evidence parts](rigpai/readme.md#evidence).
 The corpus keeps inline claim markers. The manuscript groups each standing with its own passage and source.
 
+Try [shared search](rigpai/readme.md#search-and-passage-selection) in `dist/sample/cite.html`.
+Search for “landing”, compare the two passages and add an anchor. Return to the selected sentence
+to see its evidence. The corpus and index previews filter local records as you type.
+
 Open `dist/sample/interactions.html` to try the [shared interaction states](rigpai/readme.md#interaction-states)
 under each stylesheet. Select a passage, toggle bold, inspect a match, simulate a failed save or open
 the review dialog. The sample keeps changes in memory.
