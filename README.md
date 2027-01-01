@@ -1,8 +1,8 @@
 # design
 
 The home of the RigpAI brand and design system. RigpAI (say "rig-pie") makes tools for people and agents who work together.
-[yidam](https://github.com/goedelsoup/yidam) and [tonpa](https://github.com/rigpai/tonpa-index) each have a design layer
-that builds on the parent.
+[yidam](https://github.com/goedelsoup/yidam), [tonpa](https://github.com/rigpai/tonpa-index) and
+[tsom](https://github.com/rigpai/tsom) each have a design layer that builds on the parent.
 
 The name is written **RigpAI** in text. Names in code, folders and addresses are lower case: `rigpai`. The brand is on one page,
 [`rigpai/guidelines/brand.html`](rigpai/guidelines/brand.html), and what every tool shares is on another,
@@ -12,25 +12,26 @@ Use [Aligned](rigpai/assets/logo.svg) for the primary logo and [Stacked](rigpai/
 placements. [Current](rigpai/assets/logo-mark.svg) is the standalone symbol and [favicon](rigpai/assets/favicon.svg).
 The two logo layouts share the outlined Signature wordmark.
 
-## Official logos for yidam and tonpa
+## Official logos for yidam, tonpa and tsom
 
-**Cuttings** pairs a branching shoot with a trail sign.
+**Cuttings** brings together a branching shoot, a trail sign and an open manuscript.
 
-<img src="yidam/assets/logo.svg" height="56" alt="yidam"> &nbsp;&nbsp;&nbsp; <img src="tonpa/assets/logo.svg" height="56" alt="tonpa">
+<img src="yidam/assets/logo.svg" height="56" alt="yidam"> &nbsp;&nbsp;&nbsp; <img src="tonpa/assets/logo.svg" height="56" alt="tonpa"> &nbsp;&nbsp;&nbsp; <img src="tsom/assets/logo.svg" height="56" alt="tsom">
 
 The [yidam](yidam/assets) shoot sweeps down into a lowercase **y**. The [tonpa](tonpa/assets)
-canopy sits above the curved foot of a **t**. Both use pine and custom serif lettering drawn as paths.
+canopy sits above the curved foot of a **t**. The [tsom](tsom/assets) mark, **Folio**, lifts a page into a leaf.
+All three use pine and custom serif lettering drawn as paths.
 
 | Placement | Asset |
 | --- | --- |
 | Browser tab | `favicon.svg` follows the browser theme |
-| Symbol at 16–20 px | `logo-mark-small.svg` has a sturdier stem and wider gaps |
-| Symbol above 20 px | `logo-mark.svg` preserves the long taper and curved foot |
+| Symbol at 16–20 px | `logo-mark-small.svg` keeps the shapes distinct at small sizes |
+| Symbol above 20 px | `logo-mark.svg` uses the full-size curves |
 | Header at 24 px and up | `logo.svg` combines the symbol and name |
 | Name alone | `wordmark.svg` |
 
 Use the `-dark.svg` versions on dark backgrounds. The yidam bundle also includes docs and VS Code icons.
-RigpAI and tonpa each ship light and dark artwork with opaque backgrounds. Choose the file for the placement.
+RigpAI, tonpa and tsom each ship light and dark artwork with opaque backgrounds. Choose the file for the placement.
 
 | Placement | Light | Dark |
 | --- | --- | --- |
@@ -40,10 +41,10 @@ RigpAI and tonpa each ship light and dark artwork with opaque backgrounds. Choos
 | Shared link, logo and description | `social-description.png` | `social-description-dark.png` |
 
 All social images are 1200 × 630. Use the logo alone for a square crop and the description for a full-width preview.
-The [RigpAI](rigpai/assets) and [tonpa](tonpa/assets) folders also include SVGs for both themes.
+The [RigpAI](rigpai/assets), [tonpa](tonpa/assets) and [tsom](tsom/assets) folders also include SVGs for both themes.
 The generator outlines the descriptions in the bundled Atkinson Hyperlegible Next font, so the images need no external files.
 
-Run `npm ci` to install the generator dependencies. Edit `scripts/mark-generate.mjs` and run `mise run mark-generate` to redraw the artwork. The checks compare both
+Run `npm ci` to install the generator dependencies. Edit `scripts/mark-generate.mjs` and run `mise run mark-generate` to redraw the artwork. The checks compare all three
 sets of nine SVGs against the approved artwork in `test/reference/cuttings.sha256`. Change those checksums
 only when adopting new artwork.
 
@@ -59,6 +60,9 @@ The same command makes two more sets of proofs in `dist/studies/cuttings/` and `
 Each sheet starts with the original pair (C0 or B0) and shows three variations. The folder for each row
 contains the light and dark marks, lockups and adaptive favicons.
 
+The tsom studies are in `dist/studies/tsom/`. Open `directions.svg` for the initial ideas and
+`folio/comparison.svg` to compare the approved C3 lifted page with the earlier folds at icon sizes.
+
 ## Presentation templates
 
 Open [the RigpAI slide deck](rigpai/guidelines/slides.html) from a clone or open `design/guidelines/slides.html` in
@@ -72,15 +76,17 @@ Set `data-theme` on `<html>` to `light` or `dark` for the default. Press **T** t
 Use the left and right arrows to move between slides, or Home and End to jump to the first or last.
 Print to PDF with the default page size for one 16∶9 slide per page in the active theme.
 
-## Compare the three systems
+## Compare the four systems
 
-Run `mise run sample` and open `dist/sample/family.html`. **Pages** shows the review form, corpus and index side by side.
+Run `mise run sample` and open `dist/sample/family.html`. **Pages** shows the review form, corpus, index and manuscript.
 **Same task** renders the review form in each layer. Switch between light and dark to compare type, spacing and controls.
-On smaller screens use the name links to move between previews. The forms are visual examples. Search, sorting and
-entry details work in the index, which uses fictional data.
+On smaller screens use the name links to move between previews. The review forms are visual examples. Search, sorting and
+entry details work in the index, which uses fictional data. Open `dist/sample/manuscript.html` to inspect
+the evidence for a sentence and try accepting or dismissing a suggestion. Reload to reset the preview.
 
 The shared page frame aligns the logos, rules and title positions. RigpAI gives a form 46rem of space.
 The corpus uses 55rem for reading and adjacent nodes. The index uses 62rem for its columns and shorter gaps between groups.
+The manuscript workspace has 76rem for the outline, page and evidence, with up to 58ch for prose.
 
 ## How the layers work
 
@@ -89,6 +95,7 @@ The corpus uses 55rem for reading and adjacent nodes. The index uses 62rem for i
 | [`rigpai/`](rigpai) | The parent: the role names and their default values, spacing, radii, motion, the type scale, and general components |
 | [`yidam/`](yidam) | What yidam changes and adds: its colours, fonts, accent themes, extra roles, extra components, logo and guidelines |
 | [`tonpa/`](tonpa) | The index artwork, denser typography and spacing, and a searchable `CorpusIndex` built from the parent’s controls |
+| [`tsom/`](tsom) | Folio artwork, manuscript layout, reading scale and `EvidencePanel` for reviewing a passage |
 
 - **The parent defines the roles**, such as `--surface-base`, `--text-primary` and `--action-bg`. They are in
   [`rigpai/tokens/semantic.css`](rigpai/tokens/semantic.css), and each has a light and a dark value.
@@ -105,7 +112,7 @@ A build combines the parent and a layer:
   [extraLabelStyles.js](yidam/components/core/extraLabelStyles.js) and its own prop types and usage notes.
   Both `Badge` and `Tag` inherit the parent's JSX and share the extra tones `gold`, `rigpa` and `ma`.
   Only `Badge` adds the claim variants `verified`, `inference` and `open`.
-  `CoverageBar` and `StatusMeter` share their JSX and calculations. The parent and tonpa describe coverage
+  `CoverageBar` and `StatusMeter` share their JSX and calculations. The parent, tonpa and tsom describe coverage
   and outcomes in general terms. [yidam’s wording](yidam/components/measurement/measurementText.js) describes
   line coverage, build features and test assertions in both visible text and accessible labels.
 - **Files listed in `replaces`**, in `layer.json`, are taken whole from the tool. yidam uses its own palette and fonts, so the
@@ -172,18 +179,19 @@ The release bundles still ship JSX, JavaScript and `.d.ts` declarations. Consume
 | `mise run check-browser` | After `check`, tests static HTML in Chrome with JavaScript disabled, then checks Dialog keyboard navigation and accessibility semantics with React 18 and 19 |
 | `mise run build` | Builds the bundles into `dist/` |
 | `mise run specimens` | Rebuilds the bundles and refreshes the four shared cards in the parent's system page |
-| `mise run sample` | Renders the component inventory for each bundle and the review form, corpus and searchable index (`dist/sample/browse.html`) |
+| `mise run sample` | Renders the component inventory for each bundle and the four designs in `dist/sample/family.html` |
 | `mise run mark-generate` | Regenerates every logo file |
 | `mise run release` | Packs the bundles and checksums into `dist/release/`, and publishes nothing |
 
 ## Use a release
 
-The build produces three archives and a `SHA256SUMS` file.
+The build produces four archives and a `SHA256SUMS` file.
 
 - **`rigpai-v….tar.gz`**: the parent alone.
 - **`yidam-v….tar.gz`**: the parent and yidam's layer, combined into the layout of `yidam/design`. Its consumers need no
   path changes.
 - **`tonpa-v….tar.gz`** includes the shared styles and components, tonpa’s assets, `CorpusIndex` and `design/browse.css`.
+- **`tsom-v….tar.gz`** includes the shared styles and components, tsom’s assets, `EvidencePanel` and `design/manuscript.css`.
 
 In each archive:
 
@@ -270,7 +278,7 @@ because yidam no longer has the script that made it:
 ### Completed work
 
 - RigpAI has [reusable presentation layouts](#presentation-templates) in light and dark themes.
-- RigpAI and tonpa have light and dark app icons and social images. Each social image comes with or without a description.
+- RigpAI, tonpa and tsom have light and dark app icons and social images. Each social image comes with or without a description.
 - The bundle builder, CSS token reader, specimen and sample renderers, and release packager use strict TypeScript.
 - `Avatar`, `Toast` and form controls use shared roles for avatars, notices, borders, field errors and focus.
   yidam sets its own values to preserve its appearance.

@@ -69,7 +69,7 @@ test('yidam: fonts and specimen cards match the approved checksums', () => {
 	for (const [file, sum] of same) assert.equal(sha(join(made.yidam, file.replace('yidam/design/', ''))), sum, file);
 });
 
-for (const name of ['yidam', 'tonpa']) {
+for (const name of ['yidam', 'tonpa', 'tsom']) {
 	test(`${name}: the bundle carries its own Cuttings assets`, () => {
 		const source = join(ROOT, name, 'assets');
 		const bundled = join(made[name], 'assets');

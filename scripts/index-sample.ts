@@ -1,7 +1,6 @@
-import { buildSync } from 'esbuild';
 import { join } from 'node:path';
 import { writeFileSync } from 'node:fs';
-import { requireReact } from './lib/react.ts';
+import { hydrateSample } from './lib/hydrate-sample.ts';
 
 // Synthetic records keep the design preview independent of the live index.
 const entries = [
@@ -31,15 +30,7 @@ export function indexSample(dir: string, out: string, render: (dir: string, page
 		import { CorpusIndex } from './index.js';
 		export const Page = () => <CorpusIndex corpora={${JSON.stringify(corpora)}} />;
 	`;
-	const entry = sample + `
-		import { hydrateRoot } from 'react-dom/client';
-		hydrateRoot(document.querySelector('#index'), <Page />);
-	`;
-	buildSync({
-		stdin: { contents: entry, loader: 'jsx', resolveDir: dir },
-		alias: { react: requireReact.resolve('react'), 'react-dom/client': requireReact.resolve('react-dom/client') },
-		bundle: true, minify: true, outfile: join(out, 'browse.js'),
-	});
+	hydrateSample(dir, out, 'browse', sample);
 	writeFileSync(join(out, 'browse.html'), `<!doctype html>
 <html lang="en">
 <head>
@@ -62,7 +53,7 @@ body { margin: 0; background: var(--surface-base); }
 </header>
 <main class="ds-stack ds-sections">
   <div><h1 class="ds-title">Corpora</h1><p class="ds-description">Browse linked notes by subject, owner or license.</p></div>
-  <div id="index">${render(dir, sample)}</div>
+  <div id="browse">${render(dir, sample)}</div>
 </main>
 </div>
 </body>

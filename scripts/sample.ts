@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { manuscript } from './manuscript-sample.ts';
+import { hydrateSample } from './lib/hydrate-sample.ts';
 import { indexSample } from './index-sample.ts';
 import { PARENT, ROOT, buildAll } from './build.ts';
 import { requireReact as require } from './lib/react.ts';
@@ -151,9 +153,13 @@ const familyPage = (body: string, stylesheet: string) =>
 export function writeSamples(made: ReturnType<typeof buildAll>, out: string) {
 	mkdirSync(out, { recursive: true });
 	indexSample(made.tonpa!, out, (dir, page) => render(dir, page, true));
+	hydrateSample(made.tsom!, out, 'manuscript', manuscript);
+	const writing = render(made.tsom!, manuscript, true);
+	writeFileSync(join(out, 'manuscript.html'), familyPage(
+		`<div id="manuscript">${writing}</div><script defer src="./manuscript.js"></script>`, '../tsom/design/manuscript.css'));
 	const corpus = render(made.yidam!, CORPUS);
 	writeFileSync(join(out, 'corpus.html'), familyPage(corpus, '../yidam/design/tokens.css'));
-	for (const name of [PARENT, 'yidam', 'tonpa']) {
+	for (const name of [PARENT, 'yidam', 'tonpa', 'tsom']) {
 		const file = name === PARENT ? 'composition.html' : name + '-review.html';
 		const composition = render(made[name]!, compositionPage(name, name === PARENT ? 'RigpAI' : name));
 		writeFileSync(join(out, file), familyPage(composition, `../${name}/design/tokens.css`));
@@ -171,5 +177,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const out = join(ROOT, 'dist/sample');
 	rmSync(out, { recursive: true, force: true });
 	writeSamples(made, out);
-	console.log('Open dist/sample/family.html to compare the three designs.');
+	console.log('Open dist/sample/family.html to compare the four designs.');
 }
