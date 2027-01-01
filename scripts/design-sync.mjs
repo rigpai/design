@@ -11,11 +11,11 @@
 // it a fresh index is written with no logo group, and the run says so.
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildAll } from './build.mjs';
 import { compute, load } from './lib/css.mjs';
+import { requireReact as require } from './lib/react.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -392,7 +392,6 @@ write('design-system.json', JSON.stringify(index, null, 2) + '\n');
 // ── smoke render ────────────────────────────────────────────────────────
 // Every preview runs against the bundle it ships with, server-side, before anything is
 // published: a preview that throws here is a blank card in the artifact.
-const require = createRequire(path.join(REPO, 'package.json'));
 const React = require('react');
 const Server = require('react-dom/server');
 const failures = [];

@@ -2,6 +2,7 @@
 	"name": "@rigpai/design",
 	"version": "0.6.1",
 	"private": true,
+	"workspaces": ["test/react18"],
 	"description": "The RigpAI brand and design system, and the design layers of its tools",
 	"license": "MIT",
 	"type": "module",

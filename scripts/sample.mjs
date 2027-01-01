@@ -4,12 +4,10 @@
 // usage: node scripts/sample.mjs    writes dist/sample/<bundle>.html
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PARENT, ROOT, buildAll } from './build.mjs';
-
-const require = createRequire(join(ROOT, 'package.json'));
+import { requireReact as require } from './lib/react.mjs';
 
 const PAGE = `
 import React from 'react';
