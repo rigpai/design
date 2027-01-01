@@ -88,6 +88,47 @@ for (const [name, dir] of Object.entries(made)) {
 		}
 	});
 
+	test(`${name}: CoverageBar excludes unmeasured items and describes the scope in the layer's words`, () => {
+		const markup = render(dir, `import React from 'react'; import { CoverageBar } from './index.js';
+			export const Page = () => <>
+				<CoverageBar covered={3} uncovered={1} unmeasured={4} features={['north', 'south']} />
+				<CoverageBar covered={0} uncovered={0} unmeasured={2} features={[]} />
+			</>;`);
+		assert.match(markup, />75%<.*width:37.5%.*width:12.5%/);
+		assert.match(markup, /aria-label="3 covered, 1 uncovered, 4 unmeasured"/);
+		assert.match(markup, />not measured</);
+		assert.match(markup, />north, south</);
+		if (name === 'yidam') {
+			assert.match(markup, /aria-label="no lines were measured"/);
+			assert.match(markup, /Measured under .*an unstated feature set/);
+			assert.match(markup, /Unmeasured lines were not compiled into this build and are not a claim that they are untested\./);
+		} else {
+			assert.match(markup, /aria-label="no items were measured"/);
+			assert.equal(markup.match(/Measured for/g)?.length, 1);
+			assert.match(markup, /The percentage excludes unmeasured items\./);
+			assert.doesNotMatch(markup, /lines|feature set|compiled|build|untested/);
+		}
+	});
+
+	test(`${name}: StatusMeter distinguishes mixed, empty and skipped outcomes in text and accessible labels`, () => {
+		const markup = render(dir, `import React from 'react'; import { StatusMeter } from './index.js';
+			export const Page = () => <>
+				<StatusMeter asserted={2} failed={1} skipped={1} />
+				<StatusMeter asserted={0} />
+				<StatusMeter asserted={0} skipped={3} />
+			</>;`);
+		const [success, empty, skipped] = name === 'yidam'
+			? ['asserted', 'Nothing ran', 'Ran and asserted nothing']
+			: ['succeeded', 'No results', 'All items were skipped'];
+		assert.ok(markup.includes(`aria-label="2 ${success}, 1 failed, 1 skipped"`));
+		assert.ok(markup.includes(`>2 ${success}<`));
+		assert.ok(markup.includes(`aria-label="${empty.toLowerCase()}"`));
+		assert.ok(markup.includes(`>${empty}.<`));
+		assert.ok(markup.includes(`>${skipped}.<`));
+		assert.ok(markup.includes(`aria-label="0 ${success}, 0 failed, 3 skipped"`));
+		assert.match(markup, /width:100%;background:var\(--run-skipped-fill\)/);
+	});
+
 	test(`${name}: Button with an address is a link that looks like the button`, () => {
 		const markup = render(dir, `import React from 'react'; import { Button } from './index.js';
 			export const Page = () => <><Button>Go</Button><Button href="/start/">Go</Button><Button href="/start/" disabled>Go</Button><Button disabled>Go</Button></>;`);
