@@ -30,6 +30,16 @@ done
 description = "Build the bundles into dist/."
 run = "node scripts/build.mjs"
 
+[tasks.specimens]
+description = "Refresh the four shared specimen cards for the parent's standalone system page."
+run = '''
+set -e
+node scripts/build.mjs
+for card in spacing borders shadows motion; do
+  cp "dist/rigpai/design/guidelines/$card.card.html" rigpai/guidelines/
+done
+'''
+
 [tasks.sample]
 description = "Render the sample page under every bundle, into dist/sample/."
 run = "node scripts/sample.mjs"
