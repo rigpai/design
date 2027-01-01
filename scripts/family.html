@@ -17,11 +17,11 @@
   label:has(:checked) { background: var(--action-bg); color: var(--action-fg); }
   label:has(:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
   input { position: absolute; opacity: 0; inset: 0; width: 100%; margin: 0; cursor: pointer; }
-  main { display: grid; grid-template-columns: repeat(3, minmax(min(100%, 21rem), 1fr)); flex: 1; min-height: 0; overflow-x: auto; scroll-snap-type: x proximity; gap: 1px; background: var(--border-ui-strong); }
+  main { display: grid; grid-template-columns: repeat(4, minmax(min(100%, 21rem), 1fr)); flex: 1; min-height: 0; overflow-x: auto; scroll-snap-type: x proximity; gap: 1px; background: var(--border-ui-strong); }
   iframe { display: block; width: 100%; height: 100%; min-height: 0; border: none; scroll-snap-align: start; background: var(--surface-base); }
   nav { display: none; }
-  @media (width < 64rem) {
-    main { grid-template-columns: repeat(3, calc((100% - 1px) / 2)); }
+  @media (width < 85rem) {
+    main { grid-template-columns: repeat(4, calc((100% - 1px) / 2)); }
     nav { display: flex; width: 100%; justify-content: space-around; }
     a { color: var(--text-link); text-underline-offset: 0.2em; }
     header { padding: var(--space-3); gap: var(--space-2); }
@@ -29,7 +29,7 @@
     label { padding-inline: var(--space-2); }
   }
   @media (width < 43rem) {
-    main { grid-template-columns: repeat(3, 100%); }
+    main { grid-template-columns: repeat(4, 100%); }
   }
 </style>
 </head>
@@ -44,12 +44,13 @@
     <label><input type="radio" name="theme" value="light" checked>Light</label>
     <label><input type="radio" name="theme" value="dark">Dark</label>
   </fieldset>
-  <nav aria-label="Jump to a page"><a href="#rigpai">RigpAI</a><a href="#yidam">yidam</a><a href="#tonpa">tonpa</a></nav>
+  <nav aria-label="Jump to a page"><a href="#rigpai">RigpAI</a><a href="#yidam">yidam</a><a href="#tonpa">tonpa</a><a href="#tsom">tsom</a></nav>
 </header>
 <main>
   <iframe id="rigpai" title="RigpAI" src="composition.html"></iframe>
   <iframe id="yidam" title="yidam" src="corpus.html" data-page="corpus.html"></iframe>
   <iframe id="tonpa" title="tonpa" src="browse.html" data-page="browse.html"></iframe>
+  <iframe id="tsom" title="tsom" src="manuscript.html" data-page="manuscript.html"></iframe>
 </main>
 <script>
   const frames = document.querySelectorAll('iframe');

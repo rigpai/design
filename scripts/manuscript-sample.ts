@@ -1,0 +1,65 @@
+// Fictional evidence for the design preview. No files, services or model calls.
+export const manuscript = `
+import React, { useState } from 'react';
+import { EvidencePanel } from './index.js';
+
+const sections = [
+  {
+    id: 'crossing', title: 'At the crossing',
+    text: 'The first sign of the flood was a change in the sound of the river. At the crossing, the ferry crew could hear stones rolling along the bed.',
+    sentence: 'By dawn, the lower landing was under water.',
+    evidence: {
+      kind: 'suggestion', node: 'North bank gauge',
+      quote: 'At first light the water covered the lower landing.',
+      source: 'Ferry log, 12 May · page 18',
+      passage: '05:40. Lower landing submerged. We moved the boat to the upper steps.'
+    }
+  },
+  {
+    id: 'second-rise', title: 'The second rise',
+    text: 'For a week, the river fell. A line of pale silt marked the height of the water on the stone steps.',
+    sentence: 'Eight days separated the two peaks.',
+    evidence: {
+      kind: 'anchor', node: 'May observations',
+      quote: 'The second peak came eight days after the first.',
+      source: 'Gauge register · May',
+      passage: 'Local maxima on 12 May and 20 May.'
+    }
+  }
+];
+
+export const Page = () => {
+  const [current, select] = useState(0);
+  const [records, update] = useState(sections.map(section => section.evidence));
+  function decide(next) {
+    update(records.map((item, i) => i === current ? next : item));
+  }
+  return <div className="ds-page">
+    <header className="ds-masthead">
+      <span className="ts-name">tsom</span>
+      <span>Manuscript preview</span>
+    </header>
+    <main className="ts-workspace">
+      <article className="ts-manuscript">
+        <h1 className="ds-title">The spring flood</h1>
+        {sections.map(({id, title, text, sentence}, i) =>
+          <section id={id} key={id}>
+            <h2 className="ds-heading">{title}</h2>
+            <p>{text}</p>
+            <p><button type="button" aria-pressed={current === i} onClick={() => select(i)}><span>{sentence}</span></button></p>
+          </section>
+        )}
+      </article>
+      <EvidencePanel evidence={records[current]}
+        onAccept={item => decide({...item, kind: 'anchor'})} onDismiss={() => decide(null)} />
+      <nav aria-label="Outline" className="ds-stack ts-outline">
+        <h2 className="ds-heading">Outline</h2>
+        {sections.map(({id, title}, i) =>
+          <a key={id} href={'#' + id} aria-current={current === i ? 'location' : undefined}
+            onClick={() => select(i)}>{title}</a>
+        )}
+      </nav>
+    </main>
+  </div>;
+};
+`;

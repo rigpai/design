@@ -247,15 +247,15 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 	t.after(() => page.close());
 	page.setDefaultTimeout(4000);
 	await page.goto(pathToFileURL(join(out, 'family.html')).href);
-	const frames = ['rigpai', 'yidam', 'tonpa'].map(id => page.frameLocator('#' + id));
+	const frames = ['rigpai', 'yidam', 'tonpa', 'tsom'].map(id => page.frameLocator('#' + id));
 	await page.getByLabel('Dark', { exact: true }).check();
 	for (const view of ['Same task', 'Pages']) {
 		await page.getByLabel(view, { exact: true }).check();
-		for (const width of [1280, 320]) {
+		for (const width of [1440, 320]) {
 			await page.setViewportSize({ width, height: 800 });
 			const tops = [];
 			for (const [i, frame] of frames.entries()) {
-				const title = view === 'Same task' ? 'North bank field notes' : ['North bank field notes', 'The spring flood', 'Corpora'][i];
+				const title = view === 'Same task' ? 'North bank field notes' : ['North bank field notes', 'The spring flood', 'Corpora', 'The spring flood'][i];
 				await frame.getByRole('heading', { name: title, exact: true }).waitFor();
 				await frame.locator('html[data-theme="dark"]').waitFor();
 				const metrics = await frame.locator('h1').evaluate(async h => {
@@ -270,4 +270,28 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 	}
 	await page.getByLabel('Light', { exact: true }).check();
 	for (const frame of frames) await frame.locator('html[data-theme="light"]').waitFor();
+});
+
+test('tsom: the writer must accept a suggestion and can dismiss it without changing another sentence', async t => {
+	const out = join(made.tsom, '../../writing');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true });
+	t.after(() => page.close());
+	page.setDefaultTimeout(4000);
+	await page.goto(pathToFileURL(join(out, 'manuscript.html')).href);
+	const panel = page.getByRole('complementary', { name: 'Evidence' });
+	const button = name => page.getByRole('button', { name });
+	await panel.getByText('Suggested passage').waitFor();
+	const quote = await panel.locator('blockquote').first().textContent();
+	await button('Accept').click();
+	await panel.getByText('Anchored passage').waitFor();
+	assert.equal(await panel.locator('blockquote').first().textContent(), quote);
+	assert.equal(await button('Accept').count(), 0);
+	await page.reload();
+	await button('Dismiss').click();
+	await panel.getByText('No anchor for this sentence.').waitFor();
+	await button(/Eight days/).click();
+	await panel.getByText('Anchored passage').waitFor();
+	await button(/By dawn/).click();
+	await panel.getByText('No anchor for this sentence.').waitFor();
 });

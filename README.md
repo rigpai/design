@@ -1,8 +1,8 @@
 # design
 
 The home of the RigpAI brand and design system. RigpAI (say "rig-pie") makes tools for people and agents who work together.
-[yidam](https://github.com/goedelsoup/yidam) and [tonpa](https://github.com/rigpai/tonpa-index) each have a design layer
-that builds on the parent.
+[yidam](https://github.com/goedelsoup/yidam), [tonpa](https://github.com/rigpai/tonpa-index) and
+[tsom](https://github.com/rigpai/tsom) each have a design layer that builds on the parent.
 
 The name is written **RigpAI** in text. Names in code, folders and addresses are lower case: `rigpai`. The brand is on one page,
 [`rigpai/guidelines/brand.html`](rigpai/guidelines/brand.html), and what every tool shares is on another,
@@ -72,15 +72,17 @@ Set `data-theme` on `<html>` to `light` or `dark` for the default. Press **T** t
 Use the left and right arrows to move between slides, or Home and End to jump to the first or last.
 Print to PDF with the default page size for one 16∶9 slide per page in the active theme.
 
-## Compare the three systems
+## Compare the four systems
 
-Run `mise run sample` and open `dist/sample/family.html`. **Pages** shows the review form, corpus and index side by side.
+Run `mise run sample` and open `dist/sample/family.html`. **Pages** shows the review form, corpus, index and manuscript.
 **Same task** renders the review form in each layer. Switch between light and dark to compare type, spacing and controls.
-On smaller screens use the name links to move between previews. The forms are visual examples. Search, sorting and
-entry details work in the index, which uses fictional data.
+On smaller screens use the name links to move between previews. The review forms are visual examples. Search, sorting and
+entry details work in the index, which uses fictional data. Open `dist/sample/manuscript.html` to inspect
+the evidence for a sentence and try accepting or dismissing a suggestion. Reload to reset the preview.
 
 The shared page frame aligns the logos, rules and title positions. RigpAI gives a form 46rem of space.
 The corpus uses 55rem for reading and adjacent nodes. The index uses 62rem for its columns and shorter gaps between groups.
+The manuscript workspace has 76rem for the outline, page and evidence, with up to 58ch for prose.
 
 ## How the layers work
 
@@ -89,6 +91,7 @@ The corpus uses 55rem for reading and adjacent nodes. The index uses 62rem for i
 | [`rigpai/`](rigpai) | The parent: the role names and their default values, spacing, radii, motion, the type scale, and general components |
 | [`yidam/`](yidam) | What yidam changes and adds: its colours, fonts, accent themes, extra roles, extra components, logo and guidelines |
 | [`tonpa/`](tonpa) | The index artwork, denser typography and spacing, and a searchable `CorpusIndex` built from the parent’s controls |
+| [`tsom/`](tsom) | The manuscript layout, reading scale and `EvidencePanel` for reviewing a passage |
 
 - **The parent defines the roles**, such as `--surface-base`, `--text-primary` and `--action-bg`. They are in
   [`rigpai/tokens/semantic.css`](rigpai/tokens/semantic.css), and each has a light and a dark value.
@@ -172,18 +175,19 @@ The release bundles still ship JSX, JavaScript and `.d.ts` declarations. Consume
 | `mise run check-browser` | After `check`, tests static HTML in Chrome with JavaScript disabled, then checks Dialog keyboard navigation and accessibility semantics with React 18 and 19 |
 | `mise run build` | Builds the bundles into `dist/` |
 | `mise run specimens` | Rebuilds the bundles and refreshes the four shared cards in the parent's system page |
-| `mise run sample` | Renders the component inventory for each bundle and the review form, corpus and searchable index (`dist/sample/browse.html`) |
+| `mise run sample` | Renders the component inventory for each bundle and the four designs in `dist/sample/family.html` |
 | `mise run mark-generate` | Regenerates every logo file |
 | `mise run release` | Packs the bundles and checksums into `dist/release/`, and publishes nothing |
 
 ## Use a release
 
-The build produces three archives and a `SHA256SUMS` file.
+The build produces four archives and a `SHA256SUMS` file.
 
 - **`rigpai-v….tar.gz`**: the parent alone.
 - **`yidam-v….tar.gz`**: the parent and yidam's layer, combined into the layout of `yidam/design`. Its consumers need no
   path changes.
 - **`tonpa-v….tar.gz`** includes the shared styles and components, tonpa’s assets, `CorpusIndex` and `design/browse.css`.
+- **`tsom-v….tar.gz`** includes the shared styles and components, `EvidencePanel` and `design/manuscript.css`.
 
 In each archive:
 
