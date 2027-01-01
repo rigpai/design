@@ -40,3 +40,29 @@ For longer passages use the serif face and relaxed leading.
 Use `ds-row ds-actions` for a divided footer. Put the primary action last.
 
 The [Card example](components/core/Card.prompt.md) brings these together. The classes work on native elements too.
+
+## Interaction states
+
+Keep the meaning in the control or text. The following cues are independent of validation and outcomes.
+
+| Meaning | Use | Visual cue |
+| --- | --- | --- |
+| A setting is on | `Button` with `aria-pressed={true}` | Inset edge and tint |
+| An item is selected | `.ds-selected` with a checked input or an appropriate selection attribute | Leading rule and tint |
+| A location is current | `.ds-current` and `aria-current="page"` on a navigation link | Heavier text and a single underline |
+| Text matches a search | `<mark className="ds-match">` around the words | Highlight and double underline |
+| Keyboard focus | A focusable control inside `.ds-page` | Separate outer outline |
+
+A selected row can contain a match. Keep the leading rule on the row and the mark on the matching words.
+For an inline text editor use the `--selected-*` and `--match-*` roles with its own range decorations.
+Use `.ds-sr-only` for an accessible label that should not take up visible space.
+
+## Layers and reading
+
+Use `.ds-sticky` for a sticky row. Set `--sticky-offset` on that row to the measured height of preceding
+sticky content, starting at zero. Set `scroll-padding-block-start` on the scroll container to the total
+occupied height. Recalculate when rows wrap or resize. The layer order is `--layer-sticky`,
+`--layer-tooltip`, then `--layer-dialog` within a stacking context. Mount dialogs outside sticky rows.
+
+Use `.ds-prose` on a reading or editing surface to style headings, quotations, rules, code, superscripts
+and endnotes. The host chooses the measure and body size, provides semantic markup and owns editing.
