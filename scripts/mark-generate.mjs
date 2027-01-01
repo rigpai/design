@@ -390,38 +390,40 @@ function proof(small, rows, title) {
 }
 
 // ── For a home screen, and for a link shared on another site ───────────────
-// Each carries its own ground, because nothing behind it is ours. A home screen and a link preview have no dark
-// mode to follow, so both use the light colours, on the light page's ground.
-const PAGE = '#faf8f4'; // --neutral-0, the light page's ground
-const plate = (w, h) => `  <rect width="${w}" height="${h}" fill="${PAGE}"/>`;
+// Each file carries an opaque background so it looks the same on every host.
+const PAGE = { light: '#faf8f4', dark: '#0d0c0b' }; // --surface-base in each theme
 
 // A phone may crop an icon to a circle four fifths as wide. At six tenths of the width, the mark stays inside it.
 const ICON = 40;
 // Current spans 22 by 20 units. Its bounding box must fit inside the safe circle.
 if (Math.hypot(11, 10) > 0.4 * ICON) throw new Error('a circular crop would clip Current');
-assets['rigpai/assets/app-icon.svg'] = { kind: 'icon',
-  svg: svg(ICON, ICON, [plate(ICON, ICON), current(RIGPAI.light.mark, ICON / 2, ICON / 2)].join('\n'), label) };
-
-// A centred 420 by 108 lockup scaled to 504px still has clear space in a square crop.
 const CARD = { w: 1200, h: 630 };
-assets['rigpai/assets/social.svg'] = { kind: 'card',
-  svg: svg(CARD.w, CARD.h, [plate(CARD.w, CARD.h),
-    '  <g transform="translate(600 315) scale(1.2) translate(-210 -54)">',
-    aligned(RIGPAI.light), '  </g>'].join('\n'), label) };
+const rasters = [];
+for (const [mode, paint] of Object.entries(RIGPAI)) {
+  const suffix = mode === 'dark' ? '-dark' : '';
+  const plate = (w, h) => `  <rect width="${w}" height="${h}" fill="${PAGE[mode]}"/>`;
 
-// tonpa's public index uses these same filenames for its touch icon and link previews.
-const tonpaLabel = ' aria-label="tonpa"';
-assets['tonpa/assets/app-icon.svg'] = { kind: 'icon',
-  svg: svg(ICON, ICON, [plate(ICON, ICON), draw(cuttings.tonpa.mark, RIGPAI.light.mark, 8, 9)].join('\n'), tonpaLabel) };
-assets['tonpa/assets/social.svg'] = { kind: 'card',
-  svg: svg(CARD.w, CARD.h, [plate(CARD.w, CARD.h),
-    '  <g transform="translate(600 315) scale(1.3) translate(-195 -55)">',
-    toolLockup('tonpa', cuttings.tonpa.mark, RIGPAI.light, cuttings.tonpa), '  </g>'].join('\n'), tonpaLabel) };
+  // Keep the centred lockups clear of a square crop on shared links.
+  function previews(name, aria, mark, transform, lockup) {
+    const icon = `${name}/assets/app-icon${suffix}`;
+    const card = `${name}/assets/social${suffix}`;
+    assets[icon + '.svg'] = { kind: 'icon',
+      svg: svg(ICON, ICON, [plate(ICON, ICON), mark].join('\n'), aria) };
+    assets[card + '.svg'] = { kind: 'card',
+      svg: svg(CARD.w, CARD.h, [plate(CARD.w, CARD.h),
+        `  <g transform="translate(600 315) ${transform}">`, lockup, '  </g>'].join('\n'), aria) };
 
-const rasters = ['rigpai', 'tonpa'].flatMap((name) => [
-  ...[180, 192, 512].map((size) => ({ path: `${name}/assets/app-icon-${size}.png`, from: `${name}/assets/app-icon.svg`, width: size, height: size })),
-  { path: `${name}/assets/social.png`, from: `${name}/assets/social.svg`, width: CARD.w, height: CARD.h },
-]);
+    for (const size of [180, 192, 512]) {
+      rasters.push({ path: `${icon}-${size}.png`, from: icon + '.svg', width: size, height: size });
+    }
+    rasters.push({ path: card + '.png', from: card + '.svg', width: CARD.w, height: CARD.h });
+  }
+
+  previews('rigpai', label, current(paint.mark, ICON / 2, ICON / 2),
+    'scale(1.2) translate(-210 -54)', aligned(paint));
+  previews('tonpa', ' aria-label="tonpa"', draw(cuttings.tonpa.mark, paint.mark, 8, 9),
+    'scale(1.3) translate(-195 -55)', toolLockup('tonpa', cuttings.tonpa.mark, paint, cuttings.tonpa));
+}
 rasters.push({ path: 'yidam/icons/vscode/icon.png', from: 'yidam/icons/vscode/icon.svg', width: 128, height: 128, rounded: true });
 if (process.argv.includes('--rasters')) {
   console.log(JSON.stringify(rasters, null, 2));
