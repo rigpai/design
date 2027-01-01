@@ -7,7 +7,11 @@ node = "24.24.0"
 
 [tasks.check]
 description = "Run the checks that need no browser."
-run = "npm ci --silent && node --test 'test/*.test.mjs'"
+run = "npm ci --silent && mise run typecheck && node --test 'test/*.test.mjs'"
+
+[tasks.typecheck]
+description = "Check the TypeScript build tools without emitting JavaScript."
+run = "node_modules/.bin/tsc --noEmit"
 
 [tasks.check-browser]
 description = "Test static pages and React dialog accessibility in Chrome. Run check first to install dependencies."
@@ -32,13 +36,13 @@ done
 
 [tasks.build]
 description = "Build the bundles into dist/."
-run = "node scripts/build.mjs"
+run = "node scripts/build.ts"
 
 [tasks.specimens]
 description = "Refresh the four shared specimen cards for the parent's standalone system page."
 run = '''
 set -e
-node scripts/build.mjs
+node scripts/build.ts
 for card in spacing borders shadows motion; do
   cp "dist/rigpai/design/guidelines/$card.card.html" rigpai/guidelines/
 done
@@ -46,11 +50,11 @@ done
 
 [tasks.sample]
 description = "Render the sample page under every bundle, into dist/sample/."
-run = "node scripts/sample.mjs"
+run = "node scripts/sample.ts"
 
 [tasks.release]
 description = "Pack the bundles and their checksums into dist/release/. Publishes nothing."
-run = "node scripts/release.mjs"
+run = "node scripts/release.ts"
 
 [tasks.mark-generate]
 description = "Regenerate every logo file."

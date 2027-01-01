@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contrast } from '../scripts/lib/contrast.mjs';
-import { compute, themeNames } from '../scripts/lib/css.mjs';
+import { compute, themeNames } from '../scripts/lib/css.ts';
 import { PARENT, bundles, isColour, loadTokens } from './setup.mjs';
 
 const NEEDED = 4.5;

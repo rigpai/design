@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { walk } from '../scripts/lib/files.mjs';
+import { walk } from '../scripts/lib/files.ts';
 import { decode } from '../scripts/lib/png.mjs';
 import { PARENT, ROOT, TOOLS, isColour, read } from './setup.mjs';
 

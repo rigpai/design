@@ -1,15 +1,20 @@
+import type { Tokens } from '../build.ts';
+
+type CardInfo = [height: number, name: string, subtitle: string];
+type Entry = [key: string, label: string];
+
 // Static specimens for the system page and the yidam bundle. Keep the original
 // line breaks and markup because consumers verify the files by checksum.
-export function specimens(tokens, tool) {
+export function specimens(tokens: Tokens, tool?: { name: string }): Record<string, string> {
 	const yidam = tool?.name === 'yidam';
 	if (tool && !yidam) return {};
 	const wrap = yidam ? '\n    ' : ' ';
-	const value = (key) => {
+	const value = (key: string) => {
 		const v = tokens[key];
 		if (typeof v !== 'string') throw new Error(`Expected a single value for --${key}`);
 		return v;
 	};
-	function card([height, name, subtitle], gap, css, body, group = 'Spacing') {
+	function card([height, name, subtitle]: CardInfo, gap: number, css: string, body: string, group = 'Spacing') {
 		const layout = gap
 			? `padding: 16px 20px; background: var(--surface-base);${wrap}display: flex; flex-direction: column; gap: ${gap}px;`
 			: `padding: 20px 24px; background: var(--surface-overlay);${wrap}display: flex; gap: 16px; align-items: center;`;
@@ -74,9 +79,10 @@ ${boxes.join('\n')}
 ${lines.join('\n')}
   </div>`);
 
+	const bordersBySize: Record<string, string> = { none: 'border-ui', focus: yidam ? 'gold-400' : 'border-focus' };
 	const samples = ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'focus'].map((size) => {
 		const gold = yidam && size === 'focus';
-		const border = { none: 'border-ui', focus: gold ? 'gold-400' : 'border-focus' }[size];
+		const border = bordersBySize[size];
 		const edge = border ? `;border:1px solid var(--${border})` : '';
 		const note = gold ? '<div style="font-family:var(--font-mono);font-size:8px;color:var(--gold-600)">gold</div>' : '';
 		return `  <div class="card" style="box-shadow:var(--shadow-${gold ? 'focus-gold' : size})${edge}"><div class="lbl">${size}</div>${note}</div>`;
@@ -87,13 +93,13 @@ ${lines.join('\n')}
 		`  .card { background: var(--surface-raised); border-radius: var(--radius-xl);${wrap}width: 80px; height: 60px; display: flex; flex-direction: column;${wrap}align-items: center; justify-content: center; gap: 4px; }
   .lbl { font-family: var(--font-mono); font-size: 9px; color: var(--text-tertiary); }`, samples.join('\n'));
 
-	const row = (heading, entries) => `  <div class="row">
+	const row = (heading: string, entries: Entry[]) => `  <div class="row">
     <div class="head"${yidam ? ' style="width:80px"' : ''}>${heading}</div>
 ${entries.map(([key, label]) => `    <div class="chip"><span class="tok">${key}</span><span class="val">${label}</span></div>`).join('\n')}
   </div>`;
-	const durations = ['instant', 'fast', 'base', 'slow', 'slower', 'glacial'].map((key) =>
+	const durations: Entry[] = ['instant', 'fast', 'base', 'slow', 'slower', 'glacial'].map((key) =>
 		[key, value(`duration-${key}`) + (key === 'base' ? ' ★' : '')]);
-	const easing = [
+	const easing: Entry[] = [
 		['standard', 'ease-in-out ★'],
 		['decelerate', yidam ? 'ease-out (enter)' : 'ease-out, to enter'],
 		['accelerate', yidam ? 'ease-in (exit)' : 'ease-in, to leave'],

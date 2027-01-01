@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { walk } from '../scripts/lib/files.mjs';
+import { walk } from '../scripts/lib/files.ts';
 import { LIGHT, PARENT, ROOT, TOOLS, declared, loadTokens, read, withoutComments } from './setup.mjs';
 
 const parentDir = join(ROOT, PARENT);

@@ -89,7 +89,7 @@ The parent took these from yidam, so that the two look related. yidam did not ch
 | Shadows and the dimming layer | Both are drawn in the darkest neutral. `Dialog` reads `--surface-scrim` |
 | The monospace font | IBM Plex Mono is `--font-mono` in both |
 | Tones | `--tone-1-*` and `--tone-2-*` colour a `Badge` or a `Tag`. They are pine and clay in the parent, and yidam sets them to its first two hues |
-| Guidelines | Spacing, borders, shadows and motion share [one renderer](scripts/lib/specimens.mjs). Each layer keeps its labels, viewport sizes and styling |
+| Guidelines | Spacing, borders, shadows and motion share [one renderer](scripts/lib/specimens.ts). Each layer keeps its labels, viewport sizes and styling |
 
 Edit the shared cards in the renderer and their token values in CSS. Run `mise run specimens` to refresh the four
 HTML files in `rigpai/guidelines/` so the system page works directly from a clone. The build writes yidam’s cards
@@ -126,9 +126,14 @@ In yidam, `--rigpa-*` is a blue that means settled understanding. It is not the 
 Run `mise install` with [mise](https://mise.jdx.dev) to install the pinned versions of Node.js and librsvg, which provides `rsvg-convert`.
 CI tests React 18 for yidam’s claude.ai artifact and React 19 for its web editor. Both versions are pinned in the npm lockfile.
 
+Node.js 24 runs the TypeScript build tools directly. Use erasable types in `scripts/` and include the `.ts` extension
+in local imports. [TypeScript](tsconfig.json) checks these files in strict mode without writing JavaScript.
+The release bundles still ship JSX, JavaScript and `.d.ts` declarations. Consumers import from `design/index.js` as before.
+
 | Command | What it does |
 | --- | --- |
-| `mise run check` | Installs dependencies and runs the checks that need no browser |
+| `mise run check` | Installs dependencies, checks the build tools’ types and runs the tests that need no browser |
+| `mise run typecheck` | After `check`, reruns just the TypeScript checks |
 | `mise run check-react` | After `check` runs the component tests with React 19, repeats them with React 18 and renders yidam’s artifact previews locally with both versions |
 | `mise run check-browser` | After `check`, tests static HTML in Chrome with JavaScript disabled, then checks Dialog keyboard navigation and accessibility semantics with React 18 and 19 |
 | `mise run build` | Builds the bundles into `dist/` |
@@ -209,30 +214,39 @@ because yidam no longer has the script that made it:
 4. After the owner agrees, send the files in `/tmp/ds/project` that differ from the artifact's with the same tools,
    `project/design-system.json` last. Read the index from the artifact again just before, and stop if it has changed.
 
-## Unfinished
+<a id="unfinished"></a>
 
-**The brand**
+## Backlog
 
-- Slides and templates come later.
-- The app icon and the social image are in the light colours only. The social image is the logo alone, with no line of
-  text.
-- No trademark register has been searched for the logo.
-- Pine is close to the green of a passed run, and clay to the red of danger. Those two were moved away from the brand colours.
-  Check them again if either changes. Clay is now a tone too, so a clay `Badge` can sit beside a failed run.
-- The parent has two tones and yidam has three hues. A third brand hue was shown to the owner and not taken.
+### Outstanding tasks
 
-**The split, and what may move**
+- Create dark versions of the app icon and social image. The current versions use the light palette.
+- Design a social image that pairs the logo with a line of text. The current image shows the logo alone.
+- Create presentation slides and reusable templates.
+- Search trademark registers for marks similar to the logo.
+- Compare the [claude.ai artifact](#the-claudeai-artifact) with the current yidam bundle. Get owner approval before
+  publishing any changes.
 
-- `Avatar`, `Toast` and the form controls now read neutral roles: `--avatar-*`, `--notice-*`, `--control-border`,
-  `--field-error-text` and `--shadow-focus`. yidam sets each to the value it had before.
-- `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.
-- yidam sets its own corner radii now, because the parent's are rounder.
-- yidam's neutral step 500 is the one value of that scale that the parent did not take. The parent's is `#766c5f`.
+### Intentional design decisions
 
-**Tools**
+- The parent uses two tones, pine and clay. yidam keeps its three hues and tighter corner radii.
+  The two layers also differ at neutral step 500. The parent uses `#766c5f` for text contrast.
+- `Avatar` distinguishes people from agents with circles and rounded squares. A tool that only shows people can
+  use the default `human` variant.
+- Pine and clay identify the brand. Green reports a passed run and red marks danger. When either palette changes,
+  check that these colours remain distinct, including a clay `Badge` beside a failed run.
 
-- CI redraws the PNGs, including the rounded VS Code tile, and compares the pixels with the committed images.
-  The check allows slight differences at edges between renderer versions.
+### Completed work
+
+- The bundle builder, CSS token reader, specimen and sample renderers, and release packager use strict TypeScript.
+- `Avatar`, `Toast` and form controls use shared roles for avatars, notices, borders, field errors and focus.
+  yidam sets its own values to preserve its appearance.
+- `Badge` and `Tag` share renderers, and the measurement components share calculations while keeping each
+  layer’s wording. Spacing, borders, shadows and motion share one specimen renderer.
+- CI checks light and dark text contrast, static hover and press states, React 18 and 19 rendering, and
+  keyboard navigation and accessibility semantics for `Dialog` in Chrome.
+- CI redraws the PNGs, including the rounded VS Code tile, and compares their pixels with the committed images.
+  The check allows small differences at edges between renderer versions.
 
 ## License
 

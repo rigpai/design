@@ -13,9 +13,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildAll } from './build.mjs';
-import { compute, load } from './lib/css.mjs';
-import { requireReact as require } from './lib/react.mjs';
+import { buildAll } from './build.ts';
+import { compute, load } from './lib/css.ts';
+import { requireReact as require } from './lib/react.ts';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);

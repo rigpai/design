@@ -1,13 +1,13 @@
 // One page that uses the general components, rendered once per bundle. The pages differ only in
 // which stylesheet they load, so what differs on screen is the brand and nothing else.
 //
-// usage: node scripts/sample.mjs    writes dist/sample/<bundle>.html
+// usage: node scripts/sample.ts    writes dist/sample/<bundle>.html
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PARENT, ROOT, buildAll } from './build.mjs';
-import { requireReact as require } from './lib/react.mjs';
+import { PARENT, ROOT, buildAll } from './build.ts';
+import { requireReact as require } from './lib/react.ts';
 
 const PAGE = `
 import React from 'react';
@@ -34,14 +34,15 @@ export const Page = () => (
 );`;
 
 /** A page as HTML, using the components of the bundle in `dir`. `page` is a module that exports `Page`. */
-export function render(dir, page = PAGE) {
+export function render(dir: string, page = PAGE): string {
 	const code = execFileSync(join(ROOT, 'node_modules/.bin/esbuild'), ['--bundle', '--format=cjs', '--loader=jsx', '--external:react', `--sourcefile=sample.jsx`], { input: page, cwd: dir, encoding: 'utf8' });
-	const module = { exports: {} };
+	const module: { exports: { Page?: unknown } } = { exports: {} };
 	new Function('require', 'module', 'exports', code)(require, module, module.exports);
+	if (typeof module.exports.Page !== 'function') throw new Error('The sample must export a Page component');
 	return require('react-dom/server').renderToStaticMarkup(require('react').createElement(module.exports.Page));
 }
 
-export const html = (body, stylesheet) => `<!doctype html>
+export const html = (body: string, stylesheet: string) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -60,7 +61,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	rmSync(out, { recursive: true, force: true });
 	mkdirSync(out, { recursive: true });
 	// The parent's components, under every stylesheet.
-	const body = render(made[PARENT]);
+	const body = render(made[PARENT]!);
 	for (const name of Object.keys(made)) {
 		writeFileSync(join(out, `${name}.html`), html(body, `../${name}/design/tokens.css`));
 		console.log(`dist/sample/${name}.html`);
