@@ -260,8 +260,9 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 	await page.getByLabel('Dark', { exact: true }).check();
 	for (const view of ['Same task', 'Pages']) {
 		await page.getByLabel(view, { exact: true }).check();
-		for (const width of [1440, 320]) {
+		for (const width of [1440, 1280, 320]) {
 			await page.setViewportSize({ width, height: 800 });
+			if (width >= 1280) assert.ok(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth));
 			const tops = [];
 			for (const [i, frame] of frames.entries()) {
 				const title = view === 'Same task' ? 'North bank field notes' : ['North bank field notes', 'The spring flood', 'Corpora', 'The spring flood'][i];
@@ -282,6 +283,35 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 	for (const [i, frame] of frames.entries()) {
 		await frame.locator('html[data-theme="light"]').waitFor();
 		await verifyLogo(frame, brands[i], 'logo.svg');
+	}
+});
+
+test('tsom: manuscript headings and reading order adapt to the workspace', async t => {
+	const out = join(made.tsom, '../../reading');
+	writeSamples(made, out);
+	const page = await browser.newPage({ offline: true });
+	t.after(() => page.close());
+	await page.goto(pathToFileURL(join(out, 'manuscript.html')).href);
+	await page.evaluate(() => document.fonts.ready);
+	for (const width of [1056, 768, 360, 320]) {
+		await page.setViewportSize({ width, height: 800 });
+		const [article, evidence, outline] = await page.locator('.ts-workspace').evaluate(workspace =>
+			['article', 'aside', 'nav'].map(tag => {
+				const item = workspace.querySelector(tag);
+				const { top, right, bottom, left } = item.getBoundingClientRect();
+				const heading = parseFloat(getComputedStyle(item.querySelector('h2')).fontSize);
+				return { top, right, bottom, left, heading };
+			}));
+		assert.ok(article.heading > evidence.heading && article.heading > outline.heading);
+		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+		if (width === 1056) assert.ok(outline.right < article.left && article.right < evidence.left);
+		if (width === 768) assert.ok(outline.bottom < article.top && article.right < evidence.left);
+		if (width < 768) {
+			assert.ok(article.bottom < evidence.top && evidence.bottom < outline.top);
+			const rows = await page.locator('.ts-outline a').evaluateAll(links =>
+				links.map(link => link.getBoundingClientRect().top));
+			assert.equal(new Set(rows).size, 1, `outline links wrap at ${width}px`);
+		}
 	}
 });
 
