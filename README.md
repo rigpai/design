@@ -127,7 +127,7 @@ CI tests React 18 for yidam’s claude.ai artifact and React 19 for its web edit
 | --- | --- |
 | `mise run check` | Installs dependencies and runs the checks that need no browser |
 | `mise run check-react` | After `check` runs the component tests with React 19, repeats them with React 18 and renders yidam’s artifact previews locally with both versions |
-| `mise run check-browser` | After `check`, tests static HTML in installed Chrome with JavaScript disabled |
+| `mise run check-browser` | After `check`, tests static HTML in Chrome with JavaScript disabled, then checks Dialog keyboard navigation and accessibility semantics with React 18 and 19 |
 | `mise run build` | Builds the bundles into `dist/` |
 | `mise run specimens` | Rebuilds the bundles and refreshes the four shared cards in the parent's system page |
 | `mise run sample` | Renders one page under each bundle, into `dist/sample/` |
