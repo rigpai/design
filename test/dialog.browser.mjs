@@ -16,10 +16,11 @@ after(() => browser.close());
 const fixture = `
 	import React, { useState } from 'react';
 	import { createRoot } from 'react-dom/client';
-	import { Dialog } from './index.js';
+	import { Button, Dialog, Select, Toast, Tooltip } from './index.js';
 
 	function Page() {
 		const [open, setOpen] = useState(false);
+		const [custom, setCustom] = useState(false);
 		const [waiting, setWaiting] = useState(false);
 		return <>
 			<button onClick={() => setOpen(true)}>Edit</button>
@@ -30,13 +31,27 @@ const fixture = `
 			</Dialog>
 			<button onClick={() => setWaiting(true)}>Start</button>
 			<Dialog open={waiting} title="Working">Please wait.</Dialog>
+			<button onClick={() => setCustom(true)}>Custom</button>
+			<Dialog open={custom} title="Continue" initialFocusId="keep" onClose={() => setCustom(false)}>
+				<span id="context">Unsaved changes</span>
+				<Tooltip content="Ctrl K" delay={location.search === '?delay' ? 5000 : 0}>
+					<Button id="keep" aria-describedby="context">Keep writing</Button>
+				</Tooltip>
+			</Dialog>
+			<form>
+				<Toast type="error" message="Save failed" detail="Try again" onDismiss={() => {}} />
+			</form>
+			<Select size="sm" label="Format" options={['Body', 'Title']} />
+			<Button size="sm" variant="ghost" aria-pressed="true">Bold</Button>
+			<div className="ds-selected"><mark className="ds-match">River</mark></div>
+			<a className="ds-current" aria-current="page" href="#river">Notes</a>
 		</>;
 	}
 	createRoot(document.getElementById('root')).render(<Page />);
 `;
 
 for (const [name, dir] of Object.entries(bundles())) {
-	test(`${name}: Dialog semantics and keyboard focus in React ${requireReact('react').version}`, async (t) => {
+	async function mount(t, query = '') {
 		const file = join(dir, 'dialog.html');
 		writeFileSync(file, html('<div id="root"></div><script src="./dialog.js"></script>', './tokens.css'));
 		await build({
@@ -48,7 +63,93 @@ for (const [name, dir] of Object.entries(bundles())) {
 		const page = await browser.newPage();
 		t.after(() => page.close());
 		page.setDefaultTimeout(5000);
-		await page.goto(pathToFileURL(file).href);
+		await page.goto(pathToFileURL(file).href + query);
+		return page;
+	}
+
+	test(`${name}: feedback and compact controls`, async (t) => {
+		const page = await mount(t);
+		const toast = page.getByRole('alert');
+		await toast.waitFor();
+		const dismiss = page.getByRole('button', { name: 'Dismiss notification' });
+		assert.equal(await dismiss.getAttribute('type'), 'button');
+		for (const el of [dismiss, page.getByText('Try again')])
+			assert.equal(await el.evaluate(e => getComputedStyle(e).opacity), '1');
+		const select = page.getByRole('combobox');
+		assert.equal(await select.evaluate(e => e.size), 0);
+		assert.equal(await select.evaluate(e => e.offsetHeight), 32);
+	});
+
+	test(`${name}: interaction cues survive theme changes`, async (t) => {
+		const page = await mount(t);
+		for (const colorScheme of ['light', 'dark']) {
+			await page.emulateMedia({ colorScheme });
+			const cues = await page.evaluate(() => {
+				const style = selector => getComputedStyle(document.querySelector(selector));
+				return [style('[aria-pressed]').boxShadow.includes('inset'), style('.ds-selected').borderInlineStartStyle,
+					style('.ds-current').textDecorationLine, style('.ds-match').textDecorationStyle];
+			});
+			assert.deepEqual(cues, [true, 'solid', 'underline', 'double']);
+		}
+	});
+
+	test(`${name}: a pending hint does not intercept Escape`, async (t) => {
+		const page = await mount(t, '?delay');
+		await page.getByText('Custom').click();
+		await page.locator('#keep:focus').waitFor();
+		assert.equal(await page.getByRole('tooltip', { includeHidden: true }).isVisible(), false);
+		await page.keyboard.press('Escape');
+		await page.getByText('Custom').and(page.locator(':focus')).waitFor();
+	});
+
+	if (name === 'yidam') test('nested accent themes colour the interaction states', async (t) => {
+		const page = await mount(t);
+		await page.getByText('Bold').waitFor();
+		for (const theme of ['tara', 'kal', 'manny']) {
+			const matches = await page.evaluate(theme => {
+				document.body.dataset.theme = theme;
+				const value = key => getComputedStyle(document.body).getPropertyValue('--' + key).trim();
+				return ['pressed-fg', 'selected-edge', 'current-line'].every(key => value(key) === value('text-accent'))
+					&& ['pressed-bg', 'selected-bg'].every(key => value(key) === value('surface-accent'));
+			}, theme);
+			assert.ok(matches, theme);
+		}
+	});
+
+	test(`${name}: the pointer can cross to a hint and Escape dismisses it without focus`, async (t) => {
+		const page = await mount(t);
+		await page.getByText('Custom').click();
+		const keep = page.locator('#keep');
+		await page.locator('#keep:focus').waitFor();
+		await page.keyboard.press('Shift+Tab');
+		await keep.hover();
+		const hint = page.getByRole('tooltip', { includeHidden: true });
+		await hint.waitFor();
+		const box = await hint.boundingBox();
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+		assert.ok(await hint.isVisible());
+		await page.keyboard.press('Escape');
+		await hint.waitFor({ state: 'hidden' });
+		assert.ok(await page.getByRole('dialog').isVisible());
+	});
+
+	test(`${name}: tooltip preserves descriptions and receives Escape before its dialog`, async (t) => {
+		const page = await mount(t);
+		await page.getByText('Custom').click();
+		const keep = page.locator('#keep');
+		await page.locator('#keep:focus').waitFor();
+		const hint = page.getByRole('tooltip', { includeHidden: true });
+		await hint.waitFor();
+		assert.equal(await keep.getAttribute('aria-describedby'), 'context ' + await hint.getAttribute('id'));
+		await page.keyboard.press('Escape');
+		await hint.waitFor({ state: 'hidden' });
+		assert.equal(await keep.evaluate(e => e === document.activeElement), true);
+		await page.keyboard.press('Escape');
+		await page.getByText('Custom').and(page.locator(':focus')).waitFor();
+	});
+
+	test(`${name}: Dialog semantics and keyboard focus in React ${requireReact('react').version}`, async (t) => {
+		const page = await mount(t);
 		const button = (name) => page.getByRole('button', { name, exact: true });
 		const dialog = page.getByRole('dialog');
 		const focused = (target) => target.and(page.locator(':focus')).waitFor();

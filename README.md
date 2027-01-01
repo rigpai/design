@@ -84,6 +84,10 @@ On smaller screens use the name links to move between previews. The review forms
 entry details work in the index, which uses fictional data. Open `dist/sample/manuscript.html` to inspect
 the evidence for a sentence and try accepting or dismissing a suggestion. Reload to reset the preview.
 
+Open `dist/sample/interactions.html` to try the [shared interaction states](rigpai/readme.md#interaction-states)
+under each stylesheet. Select a passage, toggle bold, inspect a match, simulate a failed save or open
+the review dialog. The sample keeps changes in memory.
+
 The shared page frame aligns the logos, rules and title positions. RigpAI gives a form 46rem of space.
 The corpus uses 55rem for reading and adjacent nodes. The index uses 62rem for its columns and shorter gaps between groups.
 The manuscript workspace has 76rem for the outline, page and evidence, with up to 58ch for prose.

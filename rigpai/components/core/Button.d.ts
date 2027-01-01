@@ -8,6 +8,9 @@ import { ReactNode, CSSProperties, MouseEventHandler } from 'react';
  * @startingPoint section="Core" subtitle="Action button — primary / ghost / subtle" viewport="500x140"
  */
 export interface ButtonProps {
+  id?: string;
+  'aria-pressed'?: boolean;
+  'aria-describedby'?: string;
   /** Visual variant */
   variant?: 'primary' | 'ghost' | 'subtle' | 'danger';
   /** Size */

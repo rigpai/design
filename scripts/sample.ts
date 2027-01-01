@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { interactions } from './interaction-sample.ts';
 import { manuscript } from './manuscript-sample.ts';
 import { hydrateSample } from './lib/hydrate-sample.ts';
 import { indexSample } from './index-sample.ts';
@@ -152,6 +153,11 @@ const familyPage = (body: string, stylesheet: string) =>
 
 export function writeSamples(made: ReturnType<typeof buildAll>, out: string) {
 	mkdirSync(out, { recursive: true });
+	hydrateSample(made[PARENT]!, out, 'interactions', interactions);
+	writeFileSync(join(out, 'interactions.html'), html(
+		`<div id="interactions">${render(made[PARENT]!, interactions, true)}</div><script defer src="./interactions.js"></script>`,
+		'../rigpai/design/tokens.css',
+	));
 	indexSample(made.tonpa!, out, (dir, page) => render(dir, page, true));
 	hydrateSample(made.tsom!, out, 'manuscript', manuscript);
 	const writing = render(made.tsom!, manuscript, true);

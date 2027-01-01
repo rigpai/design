@@ -93,6 +93,16 @@
   --avatar-agent-fg:     var(--brand-800);
   --avatar-agent-border: var(--brand-300);
 
+  /* Interaction states carry no verdict. */
+  --pressed-bg: var(--surface-accent);
+  --pressed-fg: var(--text-accent);
+  --selected-bg: var(--surface-accent);
+  --selected-fg: var(--text-primary);
+  --selected-edge: var(--text-accent);
+  --current-line: var(--text-accent);
+  --match-bg: var(--tone-2-bg);
+  --match-fg: var(--tone-2-fg);
+
   /* ── Tones ─────────────────────────────────────────────────────── */
   /* A badge or a tag in one of the brand's hues. A tone has no meaning of
      its own: it only sets one thing apart from another. It is numbered and
@@ -191,6 +201,15 @@
     --avatar-agent-fg:     var(--brand-100);
     --avatar-agent-border: var(--brand-600);
 
+    --pressed-bg: var(--surface-accent);
+    --pressed-fg: var(--text-accent);
+    --selected-bg: var(--surface-accent);
+    --selected-fg: var(--text-primary);
+    --selected-edge: var(--text-accent);
+    --current-line: var(--text-accent);
+    --match-bg: var(--tone-2-bg);
+    --match-fg: var(--tone-2-fg);
+
     --tone-1-bg:     var(--brand-950);
     --tone-1-fg:     var(--brand-200);
     --tone-1-border: var(--brand-800);
@@ -273,6 +292,15 @@
   --avatar-agent-bg:     var(--brand-950);
   --avatar-agent-fg:     var(--brand-100);
   --avatar-agent-border: var(--brand-600);
+
+  --pressed-bg: var(--surface-accent);
+  --pressed-fg: var(--text-accent);
+  --selected-bg: var(--surface-accent);
+  --selected-fg: var(--text-primary);
+  --selected-edge: var(--text-accent);
+  --current-line: var(--text-accent);
+  --match-bg: var(--tone-2-bg);
+  --match-fg: var(--tone-2-fg);
 
   --tone-1-bg:     var(--brand-950);
   --tone-1-fg:     var(--brand-200);
