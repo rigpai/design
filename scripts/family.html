@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RigpAI · Design family</title>
+<link rel="stylesheet" href="../rigpai/design/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--surface-overlay); color: var(--text-primary); font: var(--text-sm)/var(--leading-normal) var(--font-ui); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--border-ui-strong); }
+  h1 { margin: 0 auto 0 0; font: var(--weight-semibold) var(--text-xl)/var(--leading-tight) var(--font-display); }
+  fieldset { min-width: 0; display: flex; margin: 0; padding: 0; border: 1px solid var(--border-ui-strong); border-radius: var(--radius-md); }
+  label { position: relative; padding: var(--space-1-5) var(--space-3); cursor: pointer; }
+  label:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+  label:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+  label:has(:checked) { background: var(--action-bg); color: var(--action-fg); }
+  label:has(:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+  input { position: absolute; opacity: 0; inset: 0; width: 100%; margin: 0; cursor: pointer; }
+  main { display: grid; grid-template-columns: repeat(3, minmax(min(100%, 21rem), 1fr)); flex: 1; min-height: 0; overflow-x: auto; scroll-snap-type: x proximity; gap: 1px; background: var(--border-ui-strong); }
+  iframe { display: block; width: 100%; height: 100%; min-height: 0; border: none; scroll-snap-align: start; background: var(--surface-base); }
+  nav { display: none; }
+  @media (width < 64rem) {
+    main { grid-template-columns: repeat(3, calc((100% - 1px) / 2)); }
+    nav { display: flex; width: 100%; justify-content: space-around; }
+    a { color: var(--text-link); text-underline-offset: 0.2em; }
+    header { padding: var(--space-3); gap: var(--space-2); }
+    h1 { width: 100%; }
+    label { padding-inline: var(--space-2); }
+  }
+  @media (width < 43rem) {
+    main { grid-template-columns: repeat(3, 100%); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Design family</h1>
+  <fieldset aria-label="Compare">
+    <label><input type="radio" name="view" value="pages" checked>Pages</label>
+    <label><input type="radio" name="view" value="controls">Same task</label>
+  </fieldset>
+  <fieldset aria-label="Appearance">
+    <label><input type="radio" name="theme" value="light" checked>Light</label>
+    <label><input type="radio" name="theme" value="dark">Dark</label>
+  </fieldset>
+  <nav aria-label="Jump to a page"><a href="#rigpai">RigpAI</a><a href="#yidam">yidam</a><a href="#tonpa">tonpa</a></nav>
+</header>
+<main>
+  <iframe id="rigpai" title="RigpAI" src="composition.html"></iframe>
+  <iframe id="yidam" title="yidam" src="corpus.html" data-page="corpus.html"></iframe>
+  <iframe id="tonpa" title="tonpa" src="browse.html" data-page="browse.html"></iframe>
+</main>
+<script>
+  const frames = document.querySelectorAll('iframe');
+  function syncTheme(frame) {
+    frame.contentWindow.postMessage({ theme: document.documentElement.dataset.theme }, '*');
+  }
+  frames.forEach(frame => frame.addEventListener('load', () => syncTheme(frame)));
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    frames.forEach(syncTheme);
+  }
+  const preferred = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.querySelector('input[value="' + preferred + '"]').checked = true;
+  applyTheme(preferred);
+  document.addEventListener('change', ({ target }) => {
+    if (target.name === 'theme') applyTheme(target.value);
+    if (target.name === 'view') {
+      for (const frame of document.querySelectorAll('iframe[data-page]')) {
+        frame.src = target.value === 'pages' ? frame.dataset.page : frame.id + '-review.html';
+      }
+    }
+  });
+</script>
+</body>
+</html>

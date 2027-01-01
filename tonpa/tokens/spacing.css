@@ -1,0 +1,8 @@
+:root {
+  --page-width: 62rem;
+  --section-gap: var(--space-6);
+  --stack-gap: var(--space-3);
+  --index-inset: var(--space-3);
+  --index-column-gap: var(--space-5);
+  --index-line-gap: var(--space-1);
+}

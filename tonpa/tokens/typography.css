@@ -1,0 +1,8 @@
+:root {
+  /* Keep the display face above the list and at the start of every row. */
+  --title-size: clamp(var(--text-3xl), 1.5rem + 1.5vw, var(--text-4xl));
+  --heading-size: var(--text-xl);
+  --index-entry-size: var(--text-lg);
+  --index-description-size: var(--text-sm);
+  --index-reference-size: var(--text-xs);
+}

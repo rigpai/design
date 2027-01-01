@@ -49,7 +49,7 @@ done
 '''
 
 [tasks.sample]
-description = "Render the sample page under every bundle, into dist/sample/."
+description = "Render the design comparison and component samples into dist/sample/."
 run = "node scripts/sample.ts"
 
 [tasks.release]

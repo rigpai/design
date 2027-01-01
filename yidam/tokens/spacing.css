@@ -1,0 +1,7 @@
+:root {
+  --page-width: 55rem;
+  /* Keep a node's path close to its title. Separate claims and edges from prose. */
+  --node-heading-gap: var(--space-1-5);
+  --node-gap: var(--space-3);
+  --reference-inset: var(--label-inset);
+}

@@ -22,3 +22,21 @@ explains the layers.
 - `--tone-1-*` and `--tone-2-*` are the brand's first and second hue, for a `Badge` or a `Tag`. A tone sets one label
   apart from another, and means nothing by itself.
 - `tokens.json` has every token's final value, for tools that cannot read CSS.
+
+## Composing a page
+
+Wrap the page in `ds-page` and put the logo and context in a `ds-masthead` header.
+Use `ds-stack ds-sections` on the main content to separate sections. The layer sets the content
+width with `--page-width` and the shared `--page-gutter` keeps text away from the viewport edges.
+
+Use `ds-title` on the page heading and `ds-heading` on section headings. Both use the display face.
+Group a heading and a short `ds-description` in one wrapper to keep the explanation close to its heading.
+For longer passages use the serif face and relaxed leading.
+
+- `ds-stack` separates related fields by `--stack-gap`. Add `ds-sections` for the larger gap between sections.
+- `ds-grid` lays out equal columns when each can fit 15rem. At narrower widths it stacks them in reading order.
+- `ds-row` centres items vertically and wraps actions, badges or avatars with `--row-gap` between them.
+
+Use `ds-row ds-actions` for a divided footer. Put the primary action last.
+
+The [Card example](components/core/Card.prompt.md) brings these together. The classes work on native elements too.
