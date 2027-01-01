@@ -191,3 +191,72 @@ test('repeated labels, descriptions and validation stay attached to their own co
 		}
 	}
 });
+
+for (const [name, dir] of Object.entries(made)) {
+	test(`${name}: standing is supplied, never inferred from a missing or unfamiliar value`, () => {
+		const markup = render(dir, `
+			import React from 'react';
+			import { StandingMarker } from './index.js';
+			export const Page = () => <>{['verified', 'inference', 'open', 'unclassified', 'constructor', null].map((standing, i) =>
+				<StandingMarker key={i} standing={standing} />)}</>;`);
+		assert.deepEqual([...markup.matchAll(/data-standing="([^"]+)"/g)].map(m => m[1]), ['verified', 'inference', 'open']);
+		assert.match(markup, />unclassified<\/span>/);
+		assert.match(markup, />constructor<\/span>/);
+		assert.equal(markup.match(/<span/g).length, 5);
+	});
+
+	test(`${name}: evidence retains exact words, attribution and the writer’s separate answer`, () => {
+		const markup = render(dir, `
+			import React from 'react';
+			import { EvidenceQuote, EvidenceSource, EvidenceFinding, EvidenceRefusal, EvidenceAnswer, FactList } from './index.js';
+			export const Page = () => <>
+				<FactList items={[{ label: 'Tier', value: 0 }, { label: 'Destination', value: <em>Draft</em> }]} />
+				<EvidenceFinding label="Warning" check="dates">Check both dates.</EvidenceFinding>
+				<EvidenceQuote>{'North  bank\\n<low>'}</EvidenceQuote>
+				<EvidenceSource label="Source" passage={<mark>05:40</mark>}>Log, p. 18</EvidenceSource>
+				<EvidenceRefusal label="Refusal" node="Bank">No time given.</EvidenceRefusal>
+				<EvidenceAnswer label="Writer">I added the log.</EvidenceAnswer>
+			</>;`);
+		assert.match(markup, /<dt>Tier<\/dt><dd>0<\/dd>/);
+		assert.match(markup, /<dd><em>Draft<\/em><\/dd>/);
+		assert.match(markup, /<code>dates<\/code>/);
+		assert.ok(markup.includes('North  bank\n&lt;low&gt;'));
+		assert.match(markup, /Log, p\. 18.*<mark>05:40<\/mark>.*Refusal.*Bank.*No time given\..*Writer.*I added the log\./s);
+	});
+}
+
+test('tsom: multiple anchors keep separate standings and never acquire suggestion actions', () => {
+	const markup = render(made.tsom, `
+		import React from 'react';
+		import { EvidencePanel, EvidenceQuote, StandingMarker } from './index.js';
+		export const Page = () => <EvidencePanel>
+			<EvidenceQuote>First</EvidenceQuote><StandingMarker standing="verified" />
+			<EvidenceQuote>Second</EvidenceQuote><StandingMarker standing="open" />
+		</EvidencePanel>;`);
+	assert.match(markup, /First.*verified.*Second.*open/s);
+	assert.doesNotMatch(markup, /No anchor|Accept|Dismiss/);
+});
+
+test('tsom: only an explicit empty evidence record reports a missing anchor', () => {
+	const markup = render(made.tsom, `
+		import React from 'react';
+		import { EvidencePanel } from './index.js';
+		export const Page = () => <>
+			<EvidencePanel>{null}</EvidencePanel>
+			<EvidencePanel evidence={null} />
+		</>;`);
+	assert.equal(markup.match(/No anchor for this sentence\./g)?.length, 1);
+});
+
+test('tsom: the original panel omits empty context and keeps the reported standing and refusal', () => {
+	const markup = render(made.tsom, `
+		import React from 'react';
+		import { EvidencePanel } from './index.js';
+		export const Page = () => <EvidencePanel evidence={{
+			kind: 'anchor', node: 'North bank', quote: 'At dawn.', standing: 'open',
+			source: 'Register', passage: '', refusal: 'No time given.'
+		}} />;`);
+	assert.doesNotMatch(markup, /<blockquote><\/blockquote>/);
+	assert.match(markup, /At dawn\..*data-standing="open".*Register.*No time given\./s);
+	assert.doesNotMatch(markup, /Accept|Dismiss/);
+});

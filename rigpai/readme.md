@@ -66,3 +66,29 @@ occupied height. Recalculate when rows wrap or resize. The layer order is `--lay
 
 Use `.ds-prose` on a reading or editing surface to style headings, quotations, rules, code, superscripts
 and endnotes. The host chooses the measure and body size, provides semantic markup and owns editing.
+
+## Evidence
+
+Use only the parts that carry information for the reader. The application decides the order,
+headings, navigation and actions. Keep each standing beside the passage it describes.
+
+```jsx
+<section className="ds-stack">
+  <h3>North bank gauge</h3>
+  <EvidenceQuote>Local maxima on 12 May and 20 May.</EvidenceQuote>
+  <FactList items={[
+    { label: 'Standing', value: <StandingMarker standing={standing} /> },
+    { label: 'Source', value: <EvidenceSource>Gauge register, page 6</EvidenceSource> },
+  ]} />
+</section>
+```
+
+- `EvidenceQuote` preserves whitespace. `EvidenceSource` accepts a locator, link or list and
+  an optional `passage` for context. The caller can mark exact words inside a longer passage.
+- `FactList` pairs terms and values in a description list. Omit unavailable rows or supply
+  the appropriate explanation. Keep a destination decision distinct from standing.
+- `StandingMarker` displays a reported value. `verified`, `inference` and `open` have named
+  `--status-*` roles and visible labels. Other terms stay neutral. Missing values render nothing.
+- `EvidenceFinding` takes the supplied label, message and optional check identifier.
+  `EvidenceRefusal` quotes the objection. `EvidenceAnswer` presents the writer’s own words.
+  A reply carries no automatic change of standing.

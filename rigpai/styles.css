@@ -236,3 +236,83 @@ button[data-ds-button][aria-pressed="true"]:is(:enabled, :disabled) {
   font-family: var(--font-ui);
   font-size: var(--text-sm);
 }
+
+/* Standings travel with individual passages. Unknown labels stay neutral. */
+.ds-standing {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: var(--label-inset);
+  border: var(--border-thin) solid var(--border-ui);
+  border-radius: var(--radius-sm);
+  background: var(--surface-overlay);
+  color: var(--text-secondary);
+  font: var(--weight-medium) var(--text-xs)/var(--leading-normal) var(--font-ui);
+}
+.ds-standing[data-standing="verified"] {
+  background: var(--status-verified-bg);
+  color: var(--status-verified-fg);
+  border-color: var(--status-verified-border);
+}
+.ds-standing[data-standing="inference"] {
+  background: var(--status-inference-bg);
+  color: var(--status-inference-fg);
+  border-color: var(--status-inference-border);
+}
+.ds-standing[data-standing="open"] {
+  background: var(--status-open-bg);
+  color: var(--status-open-fg);
+  border-color: var(--status-open-border);
+}
+
+.ds-facts {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1-5);
+  font: var(--text-sm)/var(--leading-normal) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.ds-facts > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.ds-facts dt { flex: 1 1 6rem; color: var(--text-secondary); }
+.ds-facts dd { flex: 2 1 8rem; margin: 0; color: var(--text-primary); }
+.ds-quote, .ds-source blockquote {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--text-base)/var(--leading-relaxed) var(--font-serif);
+}
+.ds-quote {
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-thick) solid var(--border-accent);
+  color: var(--text-primary);
+}
+.ds-source, .ds-finding, .ds-refusal, .ds-answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+  font: var(--text-sm)/var(--leading-normal) var(--font-ui);
+  color: var(--text-secondary);
+}
+:is(.ds-source, .ds-finding, .ds-refusal, .ds-answer) > strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+.ds-source blockquote { color: var(--text-secondary); }
+.ds-finding {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-overlay);
+}
+.ds-finding code { font: var(--text-xs)/var(--leading-normal) var(--font-mono); }
+.ds-answer > div {
+  white-space: pre-wrap;
+  color: var(--text-primary);
+  font: var(--text-base)/var(--leading-relaxed) var(--font-serif);
+}

@@ -251,6 +251,13 @@ write('components/index.d.ts', comps.map((c) => `// ── ${c.name} (${c.group}
 
 // previews: the .prompt.md examples with their free variables made literal
 const PREVIEW = {
+  EvidenceAnswer: [132, `<EvidenceAnswer label="Writer’s answer">I added the dated log entry.</EvidenceAnswer>`],
+  EvidenceFinding: [132, `<EvidenceFinding label="Warning from review" check="missing-date">The entry has no date.</EvidenceFinding>`],
+  EvidenceQuote: [132, `<EvidenceQuote>Water covered the lower landing.</EvidenceQuote>`],
+  EvidenceRefusal: [132, `<EvidenceRefusal label="Refusal" node="Ferry log">The time is missing.</EvidenceRefusal>`],
+  EvidenceSource: [132, `<EvidenceSource label="Source" passage="05:40. Landing submerged.">Ferry log, page 18</EvidenceSource>`],
+  FactList: [132, `<FactList items={[{ label: "Page", value: 18 }, { label: "Date", value: "12 May" }]} />`],
+  StandingMarker: [132, `<StandingMarker standing="inference" />`],
   Avatar: [72, `<Row><Avatar name="alice" variant="human" size="md" /><Avatar name="agent-01" variant="agent" size="sm" /><Avatar name="ma/bob" size="lg" /></Row>`],
   Badge: [72, `<Row><Badge variant="gold">genesis</Badge><Badge variant="rigpa" dot>rigpa/first-synthesis</Badge><Badge variant="verified">verified</Badge><Badge variant="open" size="sm">open question</Badge></Row>`],
   Button: [80, `<Row><Button variant="primary" size="md">Commit epistemic</Button><Button variant="ghost" size="sm">Discard</Button><Button variant="subtle" size="sm">Details</Button><Button variant="danger" size="md">Delete node</Button></Row>`],

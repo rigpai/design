@@ -26,6 +26,12 @@ Import `manuscript.css` once. It includes the parent tokens and styles. Import `
 </main>
 ```
 
+For a claim with several anchors, pass children to [EvidencePanel](components/core/EvidencePanel.prompt.md).
+Use `FactList` for tier and destinations. Show each finding with `EvidenceFinding`. Group a node’s
+`EvidenceQuote`, `StandingMarker` and `EvidenceSource` together. Keep a refusal and its written answer
+separate with `EvidenceRefusal` and `EvidenceAnswer`. The application owns claim navigation, loading
+states, the order of these parts and the decision to accept a suggestion.
+
 - Use Source Serif 4 for manuscript text and quoted passages. Cap the reading column at 58ch.
   Give section headings one step more emphasis than the outline and evidence headings.
   Use Atkinson Hyperlegible Next for the outline, source locators and decisions.
@@ -38,6 +44,7 @@ Import `manuscript.css` once. It includes the parent tokens and styles. Import `
   followed by evidence and the outline.
 
 Run `mise run sample` in the design repository and open `dist/sample/manuscript.html`. Select an
-underlined sentence to inspect its evidence. Accept or dismiss the suggested passage, then reload to
-reset the example. The material is fictional and decisions stay in memory. The preview does not call
+underlined sentence to inspect its evidence. “The second rise” shows two anchors with separate
+standings, a finding and a written answer. Return to “At the crossing” to accept or dismiss the
+suggested passage, then reload to reset the example. The material is fictional and decisions stay in memory. The preview does not call
 a model, read a corpus or edit a manuscript.

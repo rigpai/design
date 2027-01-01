@@ -66,6 +66,17 @@
   padding-inline-start: var(--space-3);
   border-inline-start: var(--border-thick) solid var(--border-accent);
 }
+.ts-evidence-part {
+  border-top: var(--border-thin) solid var(--border-ui);
+  padding-top: var(--stack-gap);
+}
+.ts-evidence-part h3 {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-base)/var(--leading-snug) var(--font-display);
+  color: var(--text-primary);
+}
+.ts-anchor { gap: var(--space-2); }
+.ts-evidence .ds-source blockquote { color: var(--text-secondary); }
 .ts-evidence p + blockquote { margin-top: var(--space-2); color: var(--text-secondary); }
 @media (width < 66rem) {
   .ts-workspace { grid-template-columns: minmax(0, 1fr) var(--evidence-width); }
