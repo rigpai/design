@@ -1,10 +1,5 @@
 @import "./tokens.css";
 
-.ts-name {
-  font: var(--weight-semibold) var(--text-2xl)/var(--space-7) var(--font-display);
-  letter-spacing: var(--tracking-tight);
-  color: var(--text-primary);
-}
 .ts-workspace {
   display: grid;
   grid-template-columns: var(--outline-width) minmax(0, 1fr) var(--evidence-width);
@@ -79,7 +74,4 @@
   .ts-workspace { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .ts-outline { grid-row: 3; }
   .ts-manuscript { justify-self: start; }
-}
-@media (width < 21rem) {
-  .ts-name { line-height: var(--space-6); }
 }

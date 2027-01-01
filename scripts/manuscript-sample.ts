@@ -36,7 +36,10 @@ export const Page = () => {
   }
   return <div className="ds-page">
     <header className="ds-masthead">
-      <span className="ts-name">tsom</span>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcSet="../tsom/design/assets/logo-dark.svg" />
+        <img src="../tsom/design/assets/logo.svg" alt="tsom" />
+      </picture>
       <span>Manuscript preview</span>
     </header>
     <main className="ts-workspace">

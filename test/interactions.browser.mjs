@@ -247,7 +247,16 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 	t.after(() => page.close());
 	page.setDefaultTimeout(4000);
 	await page.goto(pathToFileURL(join(out, 'family.html')).href);
-	const frames = ['rigpai', 'yidam', 'tonpa', 'tsom'].map(id => page.frameLocator('#' + id));
+	const brands = ['rigpai', 'yidam', 'tonpa', 'tsom'];
+	const frames = brands.map(id => page.frameLocator('#' + id));
+	async function verifyLogo(frame, brand, file) {
+		const logo = frame.getByRole('img', { name: brand === 'rigpai' ? 'RigpAI' : brand, exact: true });
+		const source = await logo.evaluate(async img => {
+			await img.decode();
+			return img.currentSrc;
+		});
+		assert.equal(source, pathToFileURL(join(made[brand], 'assets', file)).href);
+	}
 	await page.getByLabel('Dark', { exact: true }).check();
 	for (const view of ['Same task', 'Pages']) {
 		await page.getByLabel(view, { exact: true }).check();
@@ -258,6 +267,7 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 				const title = view === 'Same task' ? 'North bank field notes' : ['North bank field notes', 'The spring flood', 'Corpora', 'The spring flood'][i];
 				await frame.getByRole('heading', { name: title, exact: true }).waitFor();
 				await frame.locator('html[data-theme="dark"]').waitFor();
+				await verifyLogo(frame, brands[i], 'logo-dark.svg');
 				const metrics = await frame.locator('h1').evaluate(async h => {
 					await document.fonts.ready;
 					return [h.getBoundingClientRect().top, document.documentElement.scrollWidth - innerWidth];
@@ -269,7 +279,10 @@ test('family comparison keeps the theme across both views and fits a phone', asy
 		}
 	}
 	await page.getByLabel('Light', { exact: true }).check();
-	for (const frame of frames) await frame.locator('html[data-theme="light"]').waitFor();
+	for (const [i, frame] of frames.entries()) {
+		await frame.locator('html[data-theme="light"]').waitFor();
+		await verifyLogo(frame, brands[i], 'logo.svg');
+	}
 });
 
 test('tsom: the writer must accept a suggestion and can dismiss it without changing another sentence', async t => {

@@ -24,9 +24,9 @@ test('every logo file is what the generator makes', () => {
 	for (const { path } of manifest) assert.equal(read(ROOT)(path), read(out)(path), `${path}: run mise run mark-generate`);
 });
 
-test('both tools use the approved Cuttings artwork', () => {
+test('all three tools use the approved Cuttings artwork', () => {
 	const approved = read(ROOT)('test/reference/cuttings.sha256').trim().split('\n');
-	assert.equal(approved.length, 18);
+	assert.equal(approved.length, 27);
 	for (const entry of approved) {
 		const [digest, path] = entry.split('  ');
 		assert.equal(sha(readFileSync(join(out, path))), digest, path);
@@ -63,7 +63,7 @@ test('dark icons and social images keep the light artwork and use the dark palet
 	const css = loadTokens(join(ROOT, PARENT));
 	const light = compute(css, { themes: ['light'] });
 	const dark = compute(css, { themes: ['dark'] });
-	for (const name of [PARENT, 'tonpa']) {
+	for (const name of [PARENT, 'tonpa', 'tsom']) {
 		for (const stem of ['app-icon', 'social', 'social-description']) {
 			const base = `${name}/assets/${stem}`;
 			const source = `${base}-dark.svg`;
@@ -86,6 +86,7 @@ test('descriptive social images add a centred caption below the original logo', 
 	for (const [name, label] of [
 		[PARENT, 'RigpAI. Tools for people and agents who work together.'],
 		['tonpa', 'tonpa. The public index of yidam corpora.'],
+		['tsom', 'tsom. Write with the evidence in view.'],
 	]) {
 		for (const suffix of ['', '-dark']) {
 			const base = `${name}/assets/social-description${suffix}`;
@@ -148,9 +149,9 @@ function inkShapes({ data, width, height }) {
 	return parts;
 }
 
-test('Cuttings keeps its leaves and stem distinct at icon sizes', () => {
+test('Cuttings keeps each mark’s shapes distinct at icon sizes', () => {
 	const sizes = { favicon: [16, 20], 'logo-mark-small': [16, 20], 'logo-mark': [24, 32] };
-	for (const [name, expected] of [['yidam', 2], ['tonpa', 3]]) {
+	for (const [name, expected] of [['yidam', 2], ['tonpa', 3], ['tsom', 3]]) {
 		for (const [icon, widths] of Object.entries(sizes)) {
 			const path = join(ROOT, name, 'assets', icon + '.svg');
 			for (const width of widths) {

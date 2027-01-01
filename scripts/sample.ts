@@ -41,10 +41,10 @@ import { Avatar, Badge, Breadcrumb, Button, Card, Checkbox, Input, Select, Texta
 export const Page = () => (
   <div className="ds-page">
     <header className="ds-masthead">
-      ${brand === 'tsom' ? '<span className="ts-name">tsom</span>' : `<picture>
+      <picture>
         <source media="(prefers-color-scheme: dark)" srcSet="../${brand}/design/assets/logo-dark.svg" />
         <img src="../${brand}/design/assets/logo.svg" alt="${name}" />
-      </picture>`}
+      </picture>
       <Breadcrumb items={[{ label: 'River survey', href: '#' }, { label: 'Review' }]} />
     </header>
     <main className="ds-stack ds-sections">
@@ -162,7 +162,7 @@ export function writeSamples(made: ReturnType<typeof buildAll>, out: string) {
 	for (const name of [PARENT, 'yidam', 'tonpa', 'tsom']) {
 		const file = name === PARENT ? 'composition.html' : name + '-review.html';
 		const composition = render(made[name]!, compositionPage(name, name === PARENT ? 'RigpAI' : name));
-		writeFileSync(join(out, file), familyPage(composition, `../${name}/design/${name === 'tsom' ? 'manuscript' : 'tokens'}.css`));
+		writeFileSync(join(out, file), familyPage(composition, `../${name}/design/tokens.css`));
 	}
 	for (const file of ['family.html', 'family-theme.js']) copyFileSync(join(ROOT, 'scripts', file), join(out, file));
 	// The parent's components, under every stylesheet.

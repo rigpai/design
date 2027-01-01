@@ -2,7 +2,16 @@
 
 tsom is a writing tool for manuscripts that cite a corpus. This layer follows
 [tsom RFC-0001](https://github.com/rigpai/tsom/blob/main/docs/rfcs/0001-a-manuscript-cites-the-corpus-by-span.md).
-The name is typeset as text until the tool has its own artwork.
+
+## Folio
+
+![tsom](assets/logo.svg)
+
+The lifted page echoes yidam’s leaf. The open spine and curved fold keep the three shapes distinct.
+Use `assets/logo.svg` in the masthead at 24 px high or larger and `logo-dark.svg` on dark backgrounds.
+For the symbol alone, use `logo-mark-small.svg` at 16–20 px and `logo-mark.svg` above 20 px.
+Both have dark variants. The browser tab uses `favicon.svg`, which follows the system theme.
+The same folder contains the wordmark, app icons and social cards.
 
 ## Writing and evidence
 

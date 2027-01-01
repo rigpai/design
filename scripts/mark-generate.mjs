@@ -271,6 +271,13 @@ const cutLetters = {
 
 // Cuttings, developed from C0. Keep C0 and its original type in the studies.
 // Use a separate 16-unit drawing in tabs to keep daylight between the leaves.
+const manuscriptType = {
+  glyphs: { ...cutLetters,
+    s: 'M2 48V35H7L10 44Q14 46 20 46C27 46 31 43 31 39C31 35 28 33 19 30C7 26 2 22 2 14C2 5 10 -1 22 -1Q31 -1 38 2V14H33L30 6Q26 4 22 4C16 4 13 7 13 11C13 15 16 17 25 20C37 24 42 28 42 36C42 46 33 51 20 51Q9 51 2 48Z' },
+  offsets: [0, 39, 87, 144], width: 236, top: -15, bottom: 51,
+  wordX: 113, markY: 7,
+};
+
 const cuttings = {
   yidam: {
     mark: 'M10 13.5C4.2 13.5 1 9.6 1 3.5C7.1 3.5 10 6.9 10 13.5Z' +
@@ -288,7 +295,142 @@ const cuttings = {
     glyphs: cutLetters, offsets: [0, 40, 97, 162, 221], width: 270, top: -15, bottom: 73,
     wordX: 115, markY: 11,
   },
+  // Folio, lifted page (C3).
+  tsom: {
+    ...manuscriptType,
+    markY: 9,
+    mark: 'M1.5 4Q10.75 4 10.75 12V21Q7 16 1.5 16Z' +
+      'M13.25 14C13.25 6 16 2 22.5 1C22.5 8 19.8 12.5 13.25 14Z' +
+      'M13.25 21V16.5Q19 15.5 22.5 11V16Q17 16 13.25 21Z',
+    small: 'M1 2.5Q7 2.5 7 8V14Q4.5 11 1 11Z' +
+      'M9 9Q9 1.5 15 1Q15 8 9 9Z' +
+      'M9 14V11Q13 10 15 7.5V11Q11.5 11 9 14Z',
+  },
 };
+
+const manuscriptMarks = [
+  {
+    id: 'A', name: 'Quill', idea: 'A leaf draws a line of ink.',
+    mark: 'M4 17C4 7 10 1.5 23 1C22.8 11.7 17.7 17.7 8.1 18.3Q11 13.8 17 8Q8.8 13.2 2 23L.8 22.1Z' +
+      'M7 22.8Q12 18.8 23 21.3Q19 23.1 7 22.8Z',
+    small: 'M2.5 11C2.5 4.6 7 1 15.5 .5Q15 11 6 11.5L11 5Q6 8 1.5 15.5L.3 14.6Z' +
+      'M4.5 15.5Q7.5 12 15.5 14Q12.5 15.8 4.5 15.5Z',
+  },
+  {
+    id: 'B', name: 'Citation', idea: 'Two leaves close a quotation.',
+    mark: 'M1 3C8 3 11 6.4 11 12C11 16.8 7.3 20.4 1 21.5Q5.9 18.4 6.3 13.8C2.7 13.1 1 9.4 1 3Z' +
+      'M13 3C20 3 23 6.4 23 12C23 16.8 19.3 20.4 13 21.5Q17.9 18.4 18.3 13.8C14.7 13.1 13 9.4 13 3Z',
+    small: 'M.5 2Q7 2 7 8Q7 13 .5 14.5Q3.4 12 3.7 9.5Q.5 8.7 .5 2Z' +
+      'M9 2Q15.5 2 15.5 8Q15.5 13 9 14.5Q11.9 12 12.2 9.5Q9 8.7 9 2Z',
+  },
+  {
+    id: 'C', name: 'Folio', idea: 'A turning page opens into a leaf.',
+    mark: 'M1 5Q7 5 10.8 9V21Q7 17.2 1 17.2Z' +
+      'M13 18V10C13 5 16 2 22 1Q22 12 13 18Z' +
+      'M13 21Q17.5 17.1 23 12.9V18Q17.5 18 13 21Z',
+    small: 'M.5 3.5Q4.5 3.5 7 6V14Q4.5 11.5 .5 11.5Z' +
+      'M8.5 11.5V6Q8.5 2 15 .5Q15 7.5 8.5 11.5Z' +
+      'M8.5 14.5L15.5 8.5V12.5Q11.5 12.5 8.5 14.5Z',
+  },
+];
+
+// Keep the original as a control. At 16 px the spine sits on pixel boundaries.
+const folios = [
+  { ...manuscriptMarks.find(m => m.id === 'C'), id: 'C0', name: 'Original', note: 'Narrow spine and tapered fold' },
+  {
+    id: 'C1', name: 'Open fold', note: 'Wider spine and diagonal gap',
+    markY: 10,
+    mark: 'M1 5Q6.5 5 10.75 9V22Q6.5 18 1 18Z' +
+      'M13.25 17V10Q13.25 2.5 22.5 1.5Q22.5 11 13.25 17Z' +
+      'M13.25 22Q17 18.5 23 18V12Q19.5 16.5 13.25 20Z',
+    small: 'M.5 3.5Q4 3.5 7 6V15Q4 12 .5 12Z' +
+      'M9 11V6Q9 1.5 15 1Q15 7 9 11Z' +
+      'M9 15Q12 12 15.5 12V8Q13 11 9 13.5Z',
+  },
+  {
+    id: 'C2', name: 'Two leaves', note: 'One clear cut between two pages',
+    markY: 9,
+    mark: 'M1 4Q10.75 4 10.75 12V21C4.4 19 1 14 1 4Z' +
+      'M13.25 21V11C13.25 5 17 2 23 1.5C23 11 20 16 13.25 21Z',
+    small: 'M1 2.5Q7 2.5 7 8V14Q1 12 1 2.5Z' +
+      'M9 14V7Q9 1.5 15 1Q15 10 9 14Z',
+  },
+  {
+    id: 'C3', name: 'Lifted page', note: 'A curved fold above a solid base',
+    ...cuttings.tsom,
+  },
+];
+
+const studyLabel = (shapes, align) => (x, y, value, size, colour = INK, anchor = align) =>
+  shapes.push(`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size}" text-anchor="${anchor}" fill="${colour}">${value}</text>`);
+
+function folioProof() {
+  const shapes = ['<title>Folio · tsom alongside yidam and tonpa</title>',
+    '<rect width="1080" height="946" fill="#faf8f4"/>',
+    '<rect x="836" width="244" height="830" fill="#181614"/>'];
+  const label = studyLabel(shapes, 'start');
+  const family = [cuttings.yidam, cuttings.tonpa];
+  const columns = [[500, 16], [610, 24], [746, 32], [898, 16], [1010, 24]];
+  label(36, 55, 'Folio', 34);
+  label(36, 88, 'tsom   /   Mark studies', 16, '#655f57');
+  label(452, 48, 'yidam   /   tonpa   /   tsom', 17, RIGPAI.light.mark);
+  label(858, 48, 'On dark', 17, RIGPAI.dark.mark);
+  for (const [x, size] of columns) label(x, 90, size + ' px', 14, x > 836 ? '#ccc6bf' : '#655f57', 'middle');
+  folios.forEach((study, i) => {
+    const y = 202 + i * 176;
+    const type = { ...manuscriptType, ...study };
+    shapes.push(`<path d="M36 ${y - 88}H810" stroke="#d6d0c7"/><path d="M856 ${y - 88}H1058" stroke="#46413c"/>`,
+      draw(study.mark, RIGPAI.light.mark, 32, y - 48, 4));
+    label(154, y - 39, study.id + '  /  ' + study.name, 18, RIGPAI.light.mark);
+    shapes.push(`<g transform="translate(152 ${y - 23}) scale(.44)">`, toolLockup('tsom', study.mark, RIGPAI.light, type), '</g>');
+    label(154, y + 53, study.note, 15, '#655f57');
+    for (const [x, size] of columns) {
+      const paint = x > 836 ? RIGPAI.dark : RIGPAI.light;
+      [...family, study].forEach((icon, j) => {
+        const small = size === 16;
+        shapes.push(draw(small ? icon.small : icon.mark, paint.mark,
+          x + (j - 1) * (size + 12) - size / 2, y - size / 2, small ? 1 : size / 24));
+      });
+    }
+  });
+  shapes.push('<rect y="830" width="1080" height="116" fill="#eeeae3"/>');
+  label(36, 894, 'C3  /  24 px lockups', 16, '#655f57');
+  for (const [name, type, x] of [['yidam', cuttings.yidam, 305], ['tonpa', cuttings.tonpa, 445], ['tsom', cuttings.tsom, 580]]) {
+    shapes.push(`<g transform="translate(${x} 876) scale(${24 / 110})">`, toolLockup(name, type.mark, RIGPAI.light, type), '</g>');
+  }
+  return svg(1080, 946, shapes.join('\n'));
+}
+
+function manuscriptProof() {
+  const shapes = ['<title>tsom · Three mark studies</title>',
+    '<rect width="1200" height="820" fill="#faf8f4"/>',
+    '<rect y="550" width="1200" height="138" fill="#181614"/>'];
+  const label = studyLabel(shapes, 'middle');
+  function lockup(name, type, x, y, scale, paint) {
+    shapes.push(`<g transform="translate(${x - (type.width + type.wordX) * scale / 2} ${y - 55 * scale}) scale(${scale})">`,
+      toolLockup(name, type.mark, paint, type), '</g>');
+  }
+  shapes.push('<g transform="translate(57 52) scale(.48)">', toolWord('tsom', INK, 0, 0, manuscriptType), '</g>');
+  label(197, 70, 'Mark studies', 20, '#655f57', 'start');
+  lockup('yidam', cuttings.yidam, 858, 62, .39, RIGPAI.light);
+  lockup('tonpa', cuttings.tonpa, 1065, 62, .39, RIGPAI.light);
+  shapes.push('<path d="M56 123H1144M408 156V515M792 156V515" fill="none" stroke="#d6d0c7"/>');
+  manuscriptMarks.forEach((study, i) => {
+    const x = 216 + i * 384;
+    const type = { ...manuscriptType, ...study };
+    label(x, 187, study.id + '   /   ' + study.name, 21, RIGPAI.light.mark);
+    shapes.push(draw(study.mark, RIGPAI.light.mark, x - 72, 228, 6));
+    lockup('tsom', type, x, 430, .61, RIGPAI.light);
+    label(x, 502, study.idea, 17, '#57524a');
+    lockup('tsom', type, x, 619, .48, RIGPAI.dark);
+    [16, 24, 32].forEach((size, j) => {
+      const cx = x + (j - 1) * 80;
+      shapes.push(draw(size === 16 ? study.small : study.mark, RIGPAI.light.mark, cx - size / 2, 739 - size / 2, size === 16 ? 1 : size / 24));
+      label(cx, 787, size + ' px', 14, '#655f57');
+    });
+  });
+  return svg(1200, 820, shapes.join('\n'));
+}
 
 function toolWord(name, colour, x, y, type = setting[name]) {
   const { glyphs = letters } = type;
@@ -450,6 +592,8 @@ for (const [mode, paint] of Object.entries(RIGPAI)) {
     'scale(1.2) translate(-210 -54)', aligned(paint));
   previews('tonpa', 'tonpa', 'The public index of yidam corpora.', draw(cuttings.tonpa.mark, paint.mark, 8, 9),
     'scale(1.3) translate(-195 -55)', toolLockup('tonpa', cuttings.tonpa.mark, paint, cuttings.tonpa));
+  previews('tsom', 'tsom', 'Write with the evidence in view.', draw(cuttings.tsom.mark, paint.mark, 8, 9),
+    'scale(1.3) translate(-177 -55)', toolLockup('tsom', cuttings.tsom.mark, paint, cuttings.tsom));
 }
 rasters.push({ path: 'yidam/icons/vscode/icon.png', from: 'yidam/icons/vscode/icon.svg', width: 128, height: 128, rounded: true });
 if (process.argv.includes('--rasters')) {
@@ -472,6 +616,12 @@ const studyMode = process.argv.includes('--studies');
 const output = studyMode ? {} : assets;
 const sheets = { '': studies, ...variations };
 if (studyMode) {
+  for (const study of folios) {
+    toolLogos(output, 'tsom', study.mark, `studies/tsom/folio/${study.id}`, { ...manuscriptType, ...study });
+  }
+  for (const study of manuscriptMarks) {
+    toolLogos(output, 'tsom', study.mark, `studies/tsom/${study.id}`, { ...manuscriptType, ...study });
+  }
   for (const name of Object.keys(setting)) {
     toolLogos(output, name, pairedMarks[name], `studies/initials/${name}`);
   }
@@ -500,6 +650,8 @@ for (const [rel, asset] of Object.entries(output)) {
   console.log(`  ${rel}  (${asset.kind})`);
 }
 if (studyMode) {
+  writeFileSync(join(outRoot, 'studies/tsom/directions.svg'), manuscriptProof());
+  writeFileSync(join(outRoot, 'studies/tsom/folio/comparison.svg'), folioProof());
   for (const [theme, rows] of Object.entries(sheets)) {
     const folder = join(outRoot, 'studies', theme.toLowerCase());
     const title = theme || 'yidam &amp; tonpa';
