@@ -73,7 +73,8 @@ A build combines the parent and a layer:
   Only `Badge` adds the claim variants `verified`, `inference` and `open`.
 - **Files listed in `replaces`**, in `layer.json`, are taken whole from the tool. yidam uses its own palette and fonts, so the
   parent's never reach it.
-- **The parent's logo and guidelines** stay out of a tool's bundle.
+- **The parent's logo and guidelines** stay out of a tool's bundle. The build renders the four shared specimen cards
+  separately for the parent and yidam, using each bundle's CSS values.
 
 ### What the parent and yidam have in common
 
@@ -85,7 +86,11 @@ The parent took these from yidam, so that the two look related. yidam did not ch
 | Shadows and the dimming layer | Both are drawn in the darkest neutral. `Dialog` reads `--surface-scrim` |
 | The monospace font | IBM Plex Mono is `--font-mono` in both |
 | Tones | `--tone-1-*` and `--tone-2-*` colour a `Badge` or a `Tag`. They are pine and clay in the parent, and yidam sets them to its first two hues |
-| Guidelines | The parent has specimen cards in the format of yidam's, in `rigpai/guidelines/*.card.html` |
+| Guidelines | Spacing, borders, shadows and motion share [one renderer](scripts/lib/specimens.mjs). Each layer keeps its labels, viewport sizes and styling |
+
+Edit the shared cards in the renderer and their token values in CSS. Run `mise run specimens` to refresh the four
+HTML files in `rigpai/guidelines/` so the system page works directly from a clone. The build writes yidam’s cards
+to `dist/yidam/design/guidelines/`. The other cards stay in their own layers.
 
 yidam still sets every one of these values itself, and a check makes sure of it. A later change to the parent cannot change
 how yidam looks.
@@ -124,6 +129,7 @@ CI tests React 18 for yidam’s claude.ai artifact and React 19 for its web edit
 | `mise run check-react` | After `check` runs the component tests with React 19, repeats them with React 18 and renders yidam’s artifact previews locally with both versions |
 | `mise run check-browser` | After `check`, tests static HTML in installed Chrome with JavaScript disabled |
 | `mise run build` | Builds the bundles into `dist/` |
+| `mise run specimens` | Rebuilds the bundles and refreshes the four shared cards in the parent's system page |
 | `mise run sample` | Renders one page under each bundle, into `dist/sample/` |
 | `mise run mark-generate` | Regenerates every logo file |
 | `mise run release` | Packs the bundles and checksums into `dist/release/`, and publishes nothing |
@@ -219,8 +225,6 @@ because yidam no longer has the script that made it:
 - `Avatar` takes `human` or `agent`, which suits RigpAI. A tool without agents would not need the second.
 - `CoverageBar` and `StatusMeter` are general in code, but their wording is about software tests.
 - yidam sets its own corner radii now, because the parent's are rounder.
-- The specimen cards in `yidam/guidelines/` stay with yidam, including those that show inherited values. The parent's cards
-  repeat four of them with its own values: spacing, borders, shadows and motion.
 - yidam's neutral step 500 is the one value of that scale that the parent did not take. The parent's is `#766c5f`.
 
 **Tools**

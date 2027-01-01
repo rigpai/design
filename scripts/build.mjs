@@ -8,6 +8,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compute, declarations, load, merge, rules, themeNames } from './lib/css.mjs';
 import { walk } from './lib/files.mjs';
+import { specimens } from './lib/specimens.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PARENT = 'rigpai';
@@ -33,7 +34,7 @@ ${lines.join('\n\n')}\n`;
 }
 
 /** Final token values for consumers that cannot read CSS. */
-function tokensJson(dir, name, version) {
+function tokenValues(dir) {
 	const loaded = load(reader(dir), 'tokens.css');
 	const modes = {
 		light: compute(loaded, { themes: ['light'] }),
@@ -46,13 +47,16 @@ function tokensJson(dir, name, version) {
 		const one = new Set(Object.values(values)).size === 1;
 		tokens[key.slice(2)] = one ? values.light : values;
 	}
+	return { modes: Object.keys(modes), tokens };
+}
+
+function tokensJson(values, name, version) {
 	return `${JSON.stringify(
 		{
 			$comment: 'Generated from tokens.css. A token with one value for every mode is a string. The rest have one value per mode.',
 			name,
 			version,
-			modes: Object.keys(modes),
-			tokens,
+			...values,
 		},
 		null,
 		2,
@@ -98,7 +102,11 @@ function build(root, out, tool) {
 	}
 
 	writeFileSync(join(dir, 'index.js'), barrel(dir));
-	writeFileSync(join(dir, 'tokens.json'), tokensJson(dir, name, version));
+	const values = tokenValues(dir);
+	writeFileSync(join(dir, 'tokens.json'), tokensJson(values, name, version));
+	for (const [key, html] of Object.entries(specimens(values.tokens, tool))) {
+		writeFileSync(join(dir, 'guidelines', `${key}.card.html`), html);
+	}
 	cpSync(join(root, 'LICENSE'), join(base, 'LICENSE'));
 	writeFileSync(join(base, 'VERSION'), `${version}\n`);
 	// For a consumer that commits a copy: a hand edit no longer matches its line here.

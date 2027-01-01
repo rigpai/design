@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pack } from '../scripts/release.mjs';
 import { walk } from '../scripts/lib/files.mjs';
-import { ROOT, bundles, read, withoutComments } from './setup.mjs';
+import { PARENT, ROOT, bundles, read, withoutComments } from './setup.mjs';
 
 const [made, again] = [bundles(), bundles()];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -49,6 +49,16 @@ test("yidam: only the expected files extend the original layout", () => {
 		'assets/favicon.svg', 'assets/logo-mark-small-dark.svg', 'assets/logo-mark-small.svg',
 		'components/core/extraLabelStyles.js', 'components/core/labelStyles.js', 'tokens.json',
 	], 'new');
+});
+
+test('shared specimen cards are current in the parent preview and generated only for the intended bundles', () => {
+	for (const key of ['spacing', 'borders', 'shadows', 'motion']) {
+		const file = `guidelines/${key}.card.html`;
+		assert.equal(read(join(ROOT, PARENT))(file), read(made[PARENT])(file), `${file}: run mise run specimens`);
+		assert.ok(!existsSync(join(ROOT, 'yidam', file)), `${file} is generated`);
+		assert.ok(existsSync(join(made.yidam, file)), file);
+		assert.ok(!existsSync(join(made.tonpa, file)), file);
+	}
 });
 
 test('yidam: fonts and specimen cards match the approved checksums', () => {
