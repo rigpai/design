@@ -1,11 +1,12 @@
 import React, { useId } from 'react';
 import { Button } from './Button.jsx';
+import { Card } from './Card.jsx';
 
 export function EvidencePanel({ evidence, onAccept, onDismiss }) {
   const heading = useId();
   const suggestion = evidence?.kind === 'suggestion';
   return (
-    <aside aria-labelledby={heading} className="ts-evidence ds-stack">
+    <Card as="aside" aria-labelledby={heading} className="ts-evidence ds-stack">
       <h2 id={heading} className="ds-heading">Evidence</h2>
       <div className="ds-stack" aria-live="polite" aria-atomic="true">
         {!evidence ? <p>No anchor for this sentence.</p> : <>
@@ -13,7 +14,7 @@ export function EvidencePanel({ evidence, onAccept, onDismiss }) {
             <strong>{suggestion ? 'Suggested passage' : 'Anchored passage'}</strong>
             <p>{evidence.node}</p>
           </div>
-          <blockquote>{evidence.quote}</blockquote>
+          <blockquote className="ts-quote">{evidence.quote}</blockquote>
           {evidence.standing && <p>Standing from yidam · {evidence.standing}</p>}
           {evidence.source && <div>
             <strong>Source</strong>
@@ -29,6 +30,6 @@ export function EvidencePanel({ evidence, onAccept, onDismiss }) {
           <Button onClick={() => onAccept(evidence)}>Accept</Button>
         </div>
       )}
-    </aside>
+    </Card>
   );
 }

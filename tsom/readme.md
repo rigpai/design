@@ -26,11 +26,13 @@ Import `manuscript.css` once. It includes the parent tokens and styles. Import `
 </main>
 ```
 
-- Use Source Serif 4 for manuscript text and quoted passages. Keep the reading column under 58ch.
+- Use Source Serif 4 for manuscript text and quoted passages. Cap the reading column at 58ch.
+  Give section headings one step more emphasis than the outline and evidence headings.
   Use Atkinson Hyperlegible Next for the outline, source locators and decisions.
 - Give a selected sentence a pine tint and a line below the words. Selection only identifies the
   evidence being read. It says nothing about the claim’s standing.
-- Preserve the node’s exact words. Show a model suggestion separately from an accepted anchor.
+- The evidence card marks the exact quote with a pine rule and keeps the surrounding passage secondary.
+  Preserve the node’s exact words. Show a model suggestion separately from an accepted anchor.
   Only the writer can accept a suggestion. Only yidam gives a verdict.
 - On smaller screens the outline moves above the page. At phone widths the manuscript comes first,
   followed by evidence and the outline.
