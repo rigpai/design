@@ -13,6 +13,19 @@ run = "npm ci --silent && node --test 'test/*.test.mjs'"
 description = "Test static pages with JavaScript disabled in Chrome. Run check first to install dependencies."
 run = "node --test test/interactions.browser.mjs"
 
+[tasks.check-react]
+description = "After check (React 19), repeat component tests with React 18 and render yidam previews with both."
+run = '''
+set -eu
+DESIGN_REACT_MAJOR=18 node --test test/components.test.mjs
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+for major in 18 19; do
+  echo "Rendering yidam previews with React $major"
+  DESIGN_REACT_MAJOR=$major node scripts/design-sync.mjs "$out/previews"
+done
+'''
+
 [tasks.build]
 description = "Build the bundles into dist/."
 run = "node scripts/build.mjs"

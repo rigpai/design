@@ -116,10 +116,12 @@ In yidam, `--rigpa-*` is a blue that means settled understanding. It is not the 
 ## Work on it
 
 Run `mise install` with [mise](https://mise.jdx.dev) to install the pinned versions of Node.js and librsvg, which provides `rsvg-convert`.
+CI tests React 18 for yidam’s claude.ai artifact and React 19 for its web editor. Both versions are pinned in the npm lockfile.
 
 | Command | What it does |
 | --- | --- |
 | `mise run check` | Installs dependencies and runs the checks that need no browser |
+| `mise run check-react` | After `check` runs the component tests with React 19, repeats them with React 18 and renders yidam’s artifact previews locally with both versions |
 | `mise run check-browser` | After `check`, tests static HTML in installed Chrome with JavaScript disabled |
 | `mise run build` | Builds the bundles into `dist/` |
 | `mise run sample` | Renders one page under each bundle, into `dist/sample/` |
@@ -220,10 +222,6 @@ because yidam no longer has the script that made it:
 - The specimen cards in `yidam/guidelines/` stay with yidam, including those that show inherited values. The parent's cards
   repeat four of them with its own values: spacing, borders, shadows and motion.
 - yidam's neutral step 500 is the one value of that scale that the parent did not take. The parent's is `#766c5f`.
-
-**yidam compatibility**
-
-- The artifact provides React 18, and yidam's web editor uses React 19.
 
 **Tools**
 
