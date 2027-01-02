@@ -4,7 +4,7 @@ import { citation } from './citation-sample.ts';
 export const manuscript = (startCiting = false) => `
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Button, SearchField, SearchResults, PassagePicker, EvidencePanel, EvidenceQuote, EvidenceSource, EvidenceFinding,
+  Button, MatchText, SearchField, SearchResults, PassagePicker, EvidencePanel, EvidenceQuote, EvidenceSource, EvidenceFinding,
   EvidenceRefusal, EvidenceAnswer, FactList, StandingMarker,
 } from './index.js';
 

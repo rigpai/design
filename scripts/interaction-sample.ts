@@ -1,11 +1,11 @@
 // Exercise the same markup under each bundle, without a document editor or persistence.
 export const interactions = `
 import React, { useState } from 'react';
-import { Button, Dialog, Select, Toast, Tooltip } from './index.js';
+import { Button, Dialog, MatchText, Select, Toast, Tooltip } from './index.js';
 
 const passages = [
-  ['At dawn the ', 'river', ' stood two steps below the landing.'],
-  ['By midday the ', 'river', ' had covered the lowest step.'],
+  'At dawn the river stood two steps below the landing.',
+  'By midday the river had covered the lowest step.',
 ];
 
 export function Page() {
@@ -53,13 +53,13 @@ export function Page() {
         </Tooltip>
         <Button size="sm" variant="ghost" aria-pressed={matched} onClick={() => setMatched(!matched)}>Show matches</Button>
       </div>
-      {passages.map(([before, word, after], i) => (
+      {passages.map((text, i) => (
         <label key={i} className={selected === i ? 'ds-selected' : undefined}
           style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-3)', padding: 'var(--space-inset-md)',
             borderInlineStart: selected === i ? undefined : 'var(--border-thick) solid transparent', cursor: 'pointer' }}>
           <input type="radio" name="passage" style={{ accentColor: 'var(--text-accent)' }} checked={selected === i} onChange={() => select(i)} />
           <span className="ds-prose" style={{ fontSize: 'var(--text-lg)', fontWeight: bold[i] ? 'var(--weight-semibold)' : 'var(--weight-regular)' }}>
-            {before}{matched ? <mark className="ds-match">{word}</mark> : word}{after}
+            <MatchText text={text} query={matched ? 'river' : ''} />
           </span>
         </label>
       ))}
@@ -71,7 +71,7 @@ export function Page() {
     {failed && <Toast type="error" message="Could not save" detail="This preview keeps changes in memory." onDismiss={() => setFailed(false)} />}
     <Dialog open={open} title="Selected passage" initialFocusId="return" onClose={() => setOpen(false)}
       footer={<Button id="return" onClick={() => setOpen(false)}>Keep writing</Button>}>
-      <div className="ds-prose"><blockquote>{passages[selected].join('')}</blockquote></div>
+      <div className="ds-prose"><blockquote>{passages[selected]}</blockquote></div>
     </Dialog>
   </main>;
 }`;

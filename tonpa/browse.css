@@ -87,7 +87,9 @@
 .tp-entry dt { color: var(--text-secondary); font-size: var(--index-reference-size); }
 .tp-entry dl :is(a, code) { font: var(--index-reference-size)/var(--leading-normal) var(--font-mono); }
 .tp-entry code { user-select: all; }
-.tp-head + .ds-row { padding-block: var(--space-5); }
+.tp-entry:has(details[open]) .tp-hint { display: none; }
+.tp-entry .ds-match { text-decoration: underline solid; }
+.tp-entry a:hover .ds-match, .tp-entry dd a .ds-match { text-decoration: none; }
 .tp-sr, .tp-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @container (width < 42rem) {
   .tp-head > [aria-hidden] { display: none; }

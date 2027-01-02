@@ -36,8 +36,13 @@ function Citation({ sentence, existing, anchors, setAnchors, onBack }) {
   const [choice, choose] = useState(null);
   const [fail, setFail] = useState(false);
   const timer = useRef();
+  const input = useRef(null);
+  const selected = useRef(null);
+  function returnToResults() {
+    (selected.current ?? input.current)?.focus();
+  }
   useEffect(() => {
-    document.getElementById('find-words').focus();
+    input.current.focus();
     return () => clearTimeout(timer.current);
   }, []);
 
@@ -57,11 +62,11 @@ function Citation({ sentence, existing, anchors, setAnchors, onBack }) {
         setResult({ state: 'error', message: 'The corpus could not be read.' });
         return;
       }
-      const needle = term.toLowerCase();
+      const pattern = MatchText.pattern(term);
       const matches = library.filter(item =>
-        [item.node, item.source, item.quote].some(text => text.toLowerCase().includes(needle)));
+        [item.node, item.source, item.quote].some(text => pattern.test(text)));
       setResult(matches.length
-        ? { state: 'ready', matches, term, message: matches.length + (matches.length === 1 ? ' passage' : ' passages') + ' for “' + term + '”' }
+        ? { state: 'ready', matches, term, message: matches.length + (matches.length === 1 ? ' passage' : ' passages') }
         : { state: 'empty', message: 'No matching passages.' });
     }, 500);
   }
@@ -69,6 +74,7 @@ function Citation({ sentence, existing, anchors, setAnchors, onBack }) {
   const added = choice && [...existing, ...anchors].some(item => item.id === choice.id);
   function confirm() {
     if (!choice || added) return;
+    returnToResults();
     setAnchors([...anchors, choice]);
     choose(null);
   }
@@ -88,20 +94,23 @@ function Citation({ sentence, existing, anchors, setAnchors, onBack }) {
         <p className="ds-prose">{sentence}</p>
       </section>
       <section className="ds-stack" aria-label="Passage search">
-        <SearchField id="find-words" label="Search the corpus" hideLabel placeholder="Words, node or source"
+        <SearchField inputRef={input} clearLabel="Clear search" label="Search the corpus" hideLabel placeholder="Words, node or source"
           value={query} onChange={edit} onSearch={search} busy={result.state === 'loading'} />
-        <SearchResults state={result.state} message={result.message} onRetry={() => search(query.trim())}>
+        <SearchResults returnFocusRef={input} state={result.state} message={result.message} onRetry={() => search(query.trim())}>
           {result.matches && <PassagePicker label="Choose a passage" passages={result.matches} match={result.term}
-            selectedId={choice?.id ?? null} onSelect={choose} />}
+            selectedRef={selected} selectedId={choice?.id ?? null} onSelect={choose} />}
         </SearchResults>
         <div className="ds-row ds-actions">
-          {choice && <Button variant="ghost" onClick={() => choose(null)}>Clear selection</Button>}
+          {choice && <Button variant="ghost" onClick={() => { returnToResults(); choose(null); }}>Clear selection</Button>}
           <Button disabled={!choice || added} onClick={confirm}>{added ? 'Already anchored' : 'Add anchor'}</Button>
         </div>
       </section>
       <EvidencePanel>
         <span role="status">{anchors.length ? anchors.length + (anchors.length === 1 ? ' new anchor' : ' new anchors') : 'No new anchors yet.'}</span>
-        <AddedAnchors anchors={anchors} onRemove={item => setAnchors(anchors.filter(anchor => anchor.id !== item.id))} />
+        <AddedAnchors anchors={anchors} onRemove={item => {
+          returnToResults();
+          setAnchors(anchors.filter(anchor => anchor.id !== item.id));
+        }} />
       </EvidencePanel>
     </main>
     <footer className="ds-row ts-cite-preview">
