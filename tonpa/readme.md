@@ -47,4 +47,5 @@ Use the full logo at 24 px high or larger. The [wordmark](assets/wordmark.svg) u
 The generator in `rigpai/design` draws the artwork. Run `mise run mark-generate` there to regenerate it.
 
 The index uses the shared `SearchField` for immediate filtering of the loaded records. The index
-keeps its own sort, counts, links and details. Without JavaScript every entry remains available.
+keeps its sort and expanded details when the search is cleared. A match found only in a
+collapsed field appears beside the result until the reader opens it. Without JavaScript every entry remains available.

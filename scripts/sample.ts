@@ -81,8 +81,8 @@ export const Page = () => (
 )`;
 
 const CORPUS = `
-import React, { useState, useSyncExternalStore } from 'react';
-import { BranchRef, Button, ClaimMarker, EvidenceQuote, EvidenceSource, FactList, StandingMarker, SearchField, SearchResults, Input, NodeCard, PhaseTag, Select } from './index.js';
+import React, { useRef, useState, useSyncExternalStore } from 'react';
+import { BranchRef, Button, ClaimMarker, EvidenceQuote, EvidenceSource, FactList, StandingMarker, MatchText, SearchField, SearchResults, Input, NodeCard, PhaseTag, Select } from './index.js';
 const nodes = [
   { path: 'observations/north-bank.md', title: 'North bank gauge',
     excerpt: 'The water rose twice in May. Eight days separated the two peaks.',
@@ -95,15 +95,17 @@ const subscribe = () => () => {};
 function RelatedNodes() {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [filter, setFilter] = useState('');
-  const term = filter.trim().toLowerCase();
-  const rows = nodes.filter(node => [node.title, node.path, node.excerpt].some(text => text.toLowerCase().includes(term)));
+  const input = useRef(null);
+  const pattern = MatchText.pattern(filter);
+  const rows = nodes.filter(node => !pattern || [node.title, node.path, node.excerpt].some(text => pattern.test(text)));
   return <>
     {ready && <SearchField size="sm" label="Filter related nodes" hideLabel placeholder="Filter by title, path or text"
-      value={filter} onChange={setFilter} />}
+      inputRef={input} value={filter} onChange={setFilter} />}
     <SearchResults state={rows.length ? 'ready' : 'empty'}
+      returnFocusRef={input} onClear={() => setFilter('')} clearLabel="Clear filter"
       message={rows.length ? rows.length + ' of ' + nodes.length + ' nodes' : 'No matching nodes.'}>
       <div className="ds-grid" style={{gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))'}}>
-        {rows.map(node => <NodeCard key={node.path} {...node} />)}
+        {rows.map(node => <NodeCard key={node.path} match={filter} {...node} />)}
       </div>
     </SearchResults>
   </>;

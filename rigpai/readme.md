@@ -50,7 +50,7 @@ Keep the meaning in the control or text. The following cues are independent of v
 | A setting is on | `Button` with `aria-pressed={true}` | Inset edge and tint |
 | An item is selected | `.ds-selected` with a checked input or an appropriate selection attribute | Leading rule and tint |
 | A location is current | `.ds-current` and `aria-current="page"` on a navigation link | Heavier text and a single underline |
-| Text matches a search | `<mark className="ds-match">` around the words | Highlight and double underline |
+| Text matches a search | `<mark className="ds-match">` around the words | Highlight and double underline in plain text, one underline in links |
 | Keyboard focus | A focusable control inside `.ds-page` | Separate outer outline |
 
 A selected row can contain a match. Keep the leading rule on the row and the mark on the matching words.
@@ -99,14 +99,28 @@ Use `SearchField` alone to filter rows already in memory. Pass `onSearch` when r
 explicit request. The application owns the query, matching, ranking, request lifecycle and writes.
 
 ```jsx
-<SearchField label="Search passages" value={query} onChange={edit}
+<SearchField label="Search passages" inputRef={input} clearLabel="Clear search" value={query} onChange={edit}
   onSearch={search} busy={state === 'loading'} />
-<SearchResults state={state} message={message} onRetry={retry}>
+<SearchResults state={state} message={message} onRetry={retry} returnFocusRef={input}>
   <PassagePicker label="Choose a passage" passages={matches} match={submittedQuery}
     selectedId={candidate?.id ?? null} onSelect={setCandidate} />
 </SearchResults>
 <Button disabled={!candidate} onClick={() => confirm(candidate)}>Add anchor</Button>
 ```
+
+Use one clear action. For a dense list, set `clearLabel` on the field. For a filter with an
+empty-state action, set `onClear` and `clearLabel` on `SearchResults` instead. Keep the count and
+empty message in one status region. An empty collection needs no reset. Keep sorting and open
+details intact when clearing a query.
+
+Create `input` with `useRef(null)`. Clear and retry return to that field. To return from an
+action on a passage, focus the picker's `selectedRef` before clearing the selection. Fall back
+to the field if the passage disappeared. Let the reader move on while waiting for a response.
+
+For local filtering, `MatchText.pattern(query)` returns a case-insensitive literal expression or
+`null` for blank input. Test each field separately. Render `<MatchText text={title} query={query} />`
+inside its existing heading or link. If only hidden metadata matches, surface that field beside
+the result until the reader opens it.
 
 Keep the status region mounted. Discard stale responses and clear the candidate on every edit
 or new search. Only ready results can be picked. Use a stable ID per span, including for multiple
